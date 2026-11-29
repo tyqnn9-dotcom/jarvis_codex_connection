@@ -1,0 +1,7 @@
+# Copy to devices.local.toml and enter device serials from adb / ro.serialno.
+mix3_serial = ""
+pad_serial = ""
+# Paths are optional. Use absolute paths in single-quoted TOML strings.
+# adb = 'C:\Android\platform-tools\adb.exe'
+# scrcpy_server = 'C:\Android\scrcpy-win64-v5.0.1\scrcpy-server'
+# work_project = 'C:\Users\me\Documents\ChatGPT\手机语音会话'

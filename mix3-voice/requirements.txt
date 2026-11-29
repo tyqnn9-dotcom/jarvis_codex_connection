@@ -1,0 +1,6 @@
+numpy==2.5.5
+sherpa-onnx==2.0.3
+sherpa-onnx-core==2.0.3
+av
+Pillow
+cryptography

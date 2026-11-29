@@ -1,0 +1,480 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS // DUO · 屏幕样式</title>
+<style>
+@font-face{font-family:FP12;src:url(fonts/fp12t.woff2) format('woff2');}
+@font-face{font-family:FP8;src:url(fonts/fp8.woff2) format('woff2');}
+:root{
+  --ink:#f4ecd8; --mute:#8f88bd; --dim:#5d5790;
+  --bg:#0e0c1a; --p1:#161329; --p2:#211d3f; --p3:#2e2858; --line:#4b4290;
+  --cyan:#5ef2e0; --amber:#ffc94d; --pink:#ff5e8a; --green:#7cf27c; --red:#ff4d5e; --purple:#9b6bff; --orange:#ff8a3d; --blue:#4da3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#07060d}
+body{font-family:FP12,monospace;color:var(--ink);font-size:18px;line-height:1.5}
+.f8{font-family:FP8,monospace}
+.spr{display:block;image-rendering:pixelated}
+
+/* ---------- gallery ---------- */
+.gallery{padding:48px 56px 80px;background:
+  radial-gradient(circle at 20% 0%,#1b1638 0,transparent 45%),
+  radial-gradient(circle at 90% 30%,#2a0f2e 0,transparent 40%),
+  #07060d;}
+.gallery::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#ffffff10 1px,transparent 1px);background-size:12px 12px}
+.g-title{display:flex;align-items:flex-end;gap:24px;margin-bottom:36px}
+.g-title h1{font-family:FP8;font-size:48px;line-height:1;letter-spacing:2px;color:var(--ink);text-shadow:4px 4px 0 var(--pink)}
+.g-title p{color:var(--mute);font-size:18px}
+.g-row{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-end;margin-bottom:56px}
+.g-item{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.g-cap{font-size:18px;color:var(--ink)}
+.g-cap b{font-family:FP8;font-size:16px;color:var(--amber);margin-right:10px}
+.g-cap span{color:var(--mute);font-size:12px;display:block}
+
+/* ---------- device ---------- */
+.device{position:relative;padding:9px;border-radius:var(--r);
+  background:linear-gradient(140deg,#6d6a74 0%,#2a2930 22%,#16151a 50%,#2f2d35 78%,#5c5963 100%);
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 1px #000,inset 0 0 0 1px rgba(255,255,255,.18)}
+.screen{position:relative;width:var(--w);height:var(--h);border-radius:calc(var(--r) - 9px);overflow:hidden;background:var(--bg);isolation:isolate}
+.screen .bgfx{position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(ellipse at 50% -10%,#2b2160 0,transparent 55%),
+  radial-gradient(#ffffff0c 1px,transparent 1.2px) 0 0/9px 9px,var(--bg)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.crease-v::before,.crease-h::before{content:"";position:absolute;z-index:49;pointer-events:none}
+.crease-v::before{top:0;bottom:0;left:calc(50% - 14px);width:28px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 40%,rgba(0,0,0,.18) 50%,rgba(255,255,255,.035) 60%,transparent)}
+.crease-h::before{left:0;right:0;top:calc(50% - 14px);height:28px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.035) 40%,rgba(0,0,0,.18) 50%,rgba(255,255,255,.035) 60%,transparent)}
+
+/* iOS chrome */
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0;
+  font:600 15px -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:#fff;z-index:40}
+.sb .r{display:flex;gap:6px;align-items:center}
+.sb .bars{display:flex;gap:2px;align-items:flex-end;height:11px}
+.sb .bars i{width:3px;background:#fff;border-radius:1px}
+.sb .batt{width:24px;height:11px;border:1.5px solid #ffffffaa;border-radius:3px;padding:1px}
+.sb .batt i{display:block;height:100%;width:72%;background:#fff;border-radius:1px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:20px;z-index:41}
+.punch{position:absolute;top:14px;width:14px;height:14px;background:#000;border-radius:50%;z-index:41;box-shadow:0 0 0 2px #111}
+.home{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#ffffffcc;z-index:40}
+.home.dark{background:#2a2430cc}
+
+/* ---------- pixel primitives ---------- */
+.box{--b:var(--line);--bg2:var(--p2);position:relative;background:var(--bg2);margin:3px;
+  box-shadow:0 -3px 0 0 var(--b),0 3px 0 0 var(--b),-3px 0 0 0 var(--b),3px 0 0 0 var(--b),
+  inset 3px 3px 0 rgba(255,255,255,.07),inset -3px -3px 0 rgba(0,0,0,.28)}
+.shadow{filter:drop-shadow(4px 4px 0 rgba(0,0,0,.55))}
+.oct{clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.pbtn{--c:var(--amber);display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#1a1020;padding:6px 12px;font-size:18px;line-height:1.2;white-space:nowrap;
+  box-shadow:inset -3px -4px 0 rgba(0,0,0,.32),inset 3px 3px 0 rgba(255,255,255,.4)}
+.pbtn .k{font-family:FP8;font-size:12px;background:#1a1020;color:var(--c);padding:1px 4px}
+.tag{display:inline-block;font-family:FP8;font-size:12px;line-height:1;padding:4px 6px 3px;color:#120f22;background:var(--c,var(--cyan))}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.eye{animation:eye 4s steps(1) infinite}
+@keyframes eye{0%,90%,96%{opacity:1}92%{opacity:0}}
+.caret{display:inline-block;width:10px;height:20px;background:var(--cyan);vertical-align:-4px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.float{animation:float 2.4s steps(4) infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+
+/* ---------- app shell ---------- */
+.app{position:absolute;inset:0;display:flex;flex-direction:column}
+.hud{display:flex;align-items:center;gap:14px;padding:0 18px;height:44px;flex:none}
+.logo{font-family:FP8;font-size:16px;letter-spacing:1px;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo em{font-style:normal;color:var(--pink)}
+.link{display:flex;align-items:center;gap:6px;font-family:FP8;font-size:12px;color:var(--green);white-space:nowrap}
+.sig{display:flex;gap:2px;align-items:flex-end;height:12px}
+.sig i{width:3px;background:var(--green)}
+.sig i.off{background:var(--dim)}
+.energy{display:flex;align-items:center;gap:6px;font-family:FP8;font-size:12px;color:var(--mute);white-space:nowrap}
+.seg{display:flex;gap:2px;padding:2px;background:#0b0918;box-shadow:0 0 0 2px var(--line)}
+.seg i{width:6px;height:10px;background:var(--c,var(--amber))}
+.seg i.off{background:#2a2550}
+.grow{flex:1}
+
+/* chat */
+.chat{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:6px 18px 10px;justify-content:flex-end;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 56px);mask-image:linear-gradient(180deg,transparent 0,#000 56px)}
+.cart.v .label{flex-direction:column;gap:4px;padding:8px 4px 6px;text-align:center}
+.quota{--bg2:var(--p1);--b:#2d2756;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.quota .row{display:flex;align-items:center;gap:10px;font-family:FP8;font-size:12px;color:var(--mute)}
+.quota .row .seg i{width:10px;height:12px}
+.quota .row b{font-weight:normal;color:var(--ink);margin-left:auto}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg.me{justify-content:flex-end}
+.msg.me .box{--b:var(--amber);--bg2:#3a2a12;max-width:78%;padding:8px 12px;color:#ffe9b8}
+.msg .portrait{flex:none;width:52px;height:52px;display:grid;place-items:center;--b:var(--cyan);--bg2:#10203a}
+.msg.jv .box.say{--b:var(--cyan);--bg2:#141d38;padding:16px 14px 12px;flex:1}
+.say .name{position:absolute;top:-12px;left:10px}
+.say .more{position:absolute;right:8px;bottom:4px;color:var(--cyan);font-size:12px}
+.say b{color:var(--amber);font-weight:normal}
+.say .hl{color:var(--cyan)}
+.meta{font-size:12px;color:var(--mute);line-height:1.4}
+.quest{--b:var(--purple);--bg2:#1b1436;padding:14px 14px 10px}
+.quest .qt{position:absolute;top:-12px;left:10px}
+.qline{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--ink);line-height:1.6}
+.qline .cb{width:14px;height:14px;flex:none;box-shadow:0 0 0 2px var(--mute);display:grid;place-items:center}
+.qline.done{color:var(--mute)}
+.qline.done .cb{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.qline.now .cb{box-shadow:0 0 0 2px var(--amber)}
+.qline.now{color:var(--amber)}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--cyan);background:#0d1830;padding:2px 8px;box-shadow:0 0 0 2px #24406b;margin-left:auto}
+.imgcard{margin-top:10px;padding:6px;background:#0b0918;box-shadow:0 0 0 3px #2b3a6b;display:inline-block}
+.imgcard .cap{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;padding:4px 2px 0;gap:12px}
+
+/* input */
+.inputbar{flex:none;display:flex;align-items:center;gap:10px;margin:4px 18px 30px;padding:8px 8px 8px 14px;--b:var(--line);--bg2:#0f0c20}
+.inputbar .prompt{color:var(--pink);font-family:FP8;font-size:16px}
+.inputbar .txt{flex:1;color:var(--dim);white-space:nowrap;overflow:hidden}
+.inputbar .txt.on{color:var(--ink)}
+
+/* cartridges */
+.carts{display:grid;gap:12px}
+.cart{position:relative;background:#3b356f;padding:8px 8px 14px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.35)}
+.cart::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:5px;background:repeating-linear-gradient(90deg,#26214b 0 4px,transparent 4px 7px)}
+.cart .label{background:var(--c);display:flex;align-items:center;gap:8px;padding:6px 8px;color:#160f25;box-shadow:inset -2px -3px 0 rgba(0,0,0,.2)}
+.cart .label .t{font-size:18px;line-height:1.1}
+.cart .label .s{font-family:FP8;font-size:12px;opacity:.7;line-height:1}
+
+/* side panels */
+.panel-h{display:flex;align-items:center;gap:8px;font-family:FP8;font-size:12px;color:var(--mute);letter-spacing:1px;margin:0 0 8px 3px}
+.panel-h::after{content:"";flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--dim) 0 3px,transparent 3px 6px)}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 10px;--bg2:var(--p1);--b:#2d2756;margin-bottom:10px}
+.slot.on{--b:var(--cyan);--bg2:#132038}
+.slot .no{font-family:FP8;font-size:12px;color:var(--dim);width:24px}
+.slot.on .no{color:var(--cyan)}
+.slot .t{font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .m{font-size:12px;color:var(--mute);line-height:1.3}
+.party{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mem{--bg2:var(--p1);--b:#2d2756;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.mem .n{font-size:12px;line-height:1.2}
+.led{width:8px;height:8px;background:var(--green);box-shadow:0 0 6px var(--green);display:inline-block}
+.led.y{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.tabs{display:flex;gap:6px;padding:0 18px 6px}
+.tab{font-size:18px;padding:4px 14px;color:var(--mute);background:var(--p1);box-shadow:inset 0 -3px 0 #0007}
+.tab.on{background:var(--cyan);color:#0b1424}
+.tab .n{font-family:FP8;font-size:12px;margin-left:4px;color:var(--pink)}
+
+/* ---------- arcade deck ---------- */
+.deck{position:absolute;left:0;right:0;bottom:0;top:50%;background:
+  linear-gradient(180deg,#00000040 0,transparent 18px),
+  radial-gradient(#00000012 1px,transparent 1.2px) 0 0/6px 6px,#e9dec6;color:#2a1d1f;z-index:2}
+.deck .brand{display:flex;align-items:center;gap:12px;padding:20px 22px 0;height:46px}
+.deck .brand .nm{font-family:FP8;font-size:16px;color:#9e1f2b;letter-spacing:2px}
+.deck .brand .stripe{flex:1;height:9px;background:linear-gradient(#9e1f2b 0 3px,transparent 3px 6px,#9e1f2b 6px 9px)}
+.deck .brand .sub{font-family:FP8;font-size:12px;color:#8a7a62}
+.lcd{margin:6px 16px 0;padding:8px 12px;background:#9bbc0f;color:#0f380f;box-shadow:0 0 0 4px #3b3036,0 0 0 7px #cbbd9f,inset 3px 3px 0 #0f380f33;height:72px;display:flex;flex-direction:column;justify-content:space-between}
+.lcd .l1{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.2}
+.lcd .l1 .py{font-family:FP8;font-size:12px;background:#306230;color:#9bbc0f;padding:2px 5px}
+.lcd .l1 .cur{width:10px;height:18px;background:#0f380f;animation:blink 1s steps(1) infinite}
+.lcd .l2{display:flex;gap:6px;font-size:18px;line-height:1.1}
+.lcd .l2 span{padding:1px 6px}
+.lcd .l2 span.on{background:#0f380f;color:#9bbc0f}
+.lcd .l2 i{font-style:normal;font-family:FP8;font-size:12px;color:#306230;margin-right:2px}
+.keys{padding:16px 16px 0;display:flex;flex-direction:column;gap:7px;align-items:center}
+.krow{display:flex;gap:6px}
+.key{width:53px;height:44px;background:#2f2a33;color:#f1e6cf;display:grid;place-items:center;font-family:FP8;font-size:16px;position:relative;
+  box-shadow:inset 0 -6px 0 #19151c,inset 3px 3px 0 #ffffff1c,0 3px 0 #00000033}
+.key.w{width:80px;font-family:FP12;font-size:18px}
+.key.fn{background:#7b6f60;box-shadow:inset 0 -6px 0 #4f463c,inset 3px 3px 0 #ffffff26,0 3px 0 #00000033}
+.key.press{transform:translateY(3px);box-shadow:inset 0 -3px 0 #19151c,inset 3px 3px 0 #ffffff1c}
+.ctrl{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0}
+.stick{position:relative;width:118px;height:118px}
+.stick .base{position:absolute;inset:0;background:#2f2a33;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset 0 -8px 0 #19151c}
+.stick .gate{position:absolute;inset:22px;background:#19151c;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.stick .ball{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%)}
+.stick .lb{position:absolute;font-family:FP8;font-size:12px;color:#8a7a62}
+.mid{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pills{display:flex;gap:18px}
+.pill{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#5b4d43}
+.pill i{display:block;width:46px;height:14px;background:#6f655a;transform:rotate(-18deg);box-shadow:inset 0 -3px 0 #3f382f}
+.space{width:200px;height:46px;background:#2f2a33;color:#f1e6cf;display:grid;place-items:center;font-size:18px;box-shadow:inset 0 -6px 0 #19151c,inset 3px 3px 0 #ffffff1c}
+.abxy{position:relative;width:156px;height:132px}
+.ab{position:absolute;width:52px;height:52px;display:grid;place-items:center;font-family:FP8;font-size:16px;color:#fff;
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:var(--c);box-shadow:inset -4px -6px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.35)}
+.abl{position:absolute;font-size:12px;color:#5b4d43;white-space:nowrap}
+.screw{position:absolute;width:10px;height:10px;background:#c9bb9d;box-shadow:inset 2px 2px 0 #fff8,inset -2px -2px 0 #0003}
+.grill{display:grid;grid-template-columns:repeat(6,4px);gap:4px}
+.grill i{width:4px;height:4px;background:#b9aa8c}
+
+/* ---------- outer specific ---------- */
+.hero{display:flex;align-items:center;gap:16px;padding:6px 18px 4px}
+.hero .bubble{flex:1;--b:var(--cyan);--bg2:#141d38;padding:10px 12px}
+.hero .bubble:before{content:"";position:absolute;left:-12px;top:22px;width:9px;height:9px;background:var(--cyan);box-shadow:-3px 3px 0 var(--cyan)}
+
+/* ---------- 3D fold ---------- */
+.stage3d{width:760px;height:780px;perspective:2000px;perspective-origin:50% 30%;position:relative}
+.rig{position:absolute;left:58px;top:310px;width:644px;height:454px;transform-style:preserve-3d;transform:rotateX(52deg)}
+.half{position:absolute;left:0;width:644px;height:454px;overflow:hidden;background:#16151a;transform-style:preserve-3d}
+.half.bot{top:0;padding:0 9px 9px;border-radius:0 0 46px 46px;background:linear-gradient(140deg,#5c5963,#1b1a20 50%,#45424c)}
+.half.top{bottom:100%;padding:9px 9px 0;border-radius:46px 46px 0 0;transform-origin:50% 100%;transform:rotateX(-108deg);background:linear-gradient(140deg,#6d6a74,#1b1a20 50%,#45424c)}
+.half .clip{position:relative;width:626px;height:445px;overflow:hidden}
+.half.top .clip{border-radius:37px 37px 0 0}
+.half.bot .clip{border-radius:0 0 37px 37px}
+.half.bot .clip .screen{margin-top:-445px}
+.floor{position:absolute;left:30px;right:30px;top:720px;height:60px;background:radial-gradient(ellipse at center,rgba(0,0,0,.7),transparent 70%)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ================= sprites ================= */
+function spr(rows,pal,s,cls){
+  const w=Math.max(...rows.map(r=>r.length)),h=rows.length;let r='';
+  rows.forEach((row,y)=>{[...row].forEach((ch,x)=>{if(ch!=='.'&&pal[ch])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"${ch==='c'&&cls?` class="${cls}"`:''}/>`})});
+  return `<svg class="spr" width="${w*s}" height="${h*s}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const ROBOT=[
+".......yy.......",
+"........k.......",
+"..kkkkkkkkkkkk..",
+".kssssssssssssk.",
+".ksddddddddddsk.",
+".ksdccddddccdsk.",
+".ksdccddddccdsk.",
+".ksddddddddddsk.",
+".ksddpddddpddsk.",
+".ksdddppppdddsk.",
+".ksddddddddddsk.",
+".kssssssssssssk.",
+"..kkkkkkkkkkkk..",
+"....kssssssk....",
+"...kkkkkkkkkk...",
+];
+const RPAL={k:'#0b0a14',s:'#d8cff0',d:'#1b2a4a',c:'#5ef2e0',p:'#ff5e8a',y:'#ffc94d'};
+const robot=(s)=>spr(ROBOT,RPAL,s,'eye');
+const CAT=["k......k","kk....kk","kokkkkok","kooooook","koeooeok","kooooook","kooppook",".kooook.","..kkkk.."];
+const TV=["...k..k...","....kk....","kkkkkkkkkk","kbbbbbbbgk","kbccbbbbbk","kbbbbbbbgk","kbbbbbbbbk","kkkkkkkkkk","..k....k.."];
+const PRN=["kkkkkkkkkk","k........k","k..kyyk..k","k...kk...k","k...o....k","k..ooo...k","k.ooooo..k","kssssssssk","kkkkkkkkkk"];
+const CRT=["k.........","kk........","kkoooooook",".koooooook",".kooooook.","..kooook..","..kkkkkk..","...k..k...","...k..k..."];
+const IPAL={k:'#160f25',o:'#ff8a3d',e:'#2a1a10',p:'#ff5e8a',b:'#2b3a6b',c:'#5ef2e0',g:'#ffc94d',y:'#ffc94d',s:'#6b6496'};
+const BALL=["..kkkk..",".krrrrk.","krwrrrrk","krrrrrrk","krrrrrrk","krrrrrrk",".krrrrk.","..kkkk..","...kk...","...kk...","...kk..."];
+
+function devIcon(kind){
+  const P={k:'#0b0a14',c:'#5ef2e0',s:'#d8cff0',d:'#1b2a4a',g:'#ffc94d'};
+  const m={
+    phone:["kkkkkk","kddddk","kdccdk","kddddk","kddddk","kddddk","kddddk","kkggkk"],
+    pad:["kkkkkkkkkk","kddddddddk","kdccddddddk".slice(0,10),"kddddddddk","kddddddddk","kkkkgkkkkk"],
+    pc:["kkkkkkkkkk","kddddddddk","kdccddddk.".replace('.','k'),"kddddddddk","kkkkkkkkkk","....kk....","..kkkkkk.."]
+  };
+  return spr(m[kind],P,4);
+}
+function cones(s){
+  const W=44,H=20,g=[];
+  for(let y=0;y<H;y++){let r='';for(let x=0;x<W;x++){
+    let c=((x+y)%4===0)?'g':'d';
+    if(y<2) c='k';
+    if(y>=17) c=(y===17)?'t':'s';
+    r+=c;}g.push(r.split(''));}
+  // nozzle
+  const nz=[[20,2,'n'],[21,2,'n'],[22,2,'n'],[23,2,'n'],[21,3,'n'],[22,3,'n'],[21,4,'y'],[22,4,'y']];
+  nz.forEach(([x,y,c])=>g[y][x]=c);
+  for(let x=4;x<W-4;x++)g[1][x]='m';
+  const C=["..o..","..o..",".www.",".ooo.","ooooo","bbbbb"];
+  [3,11,19,27,35].forEach(cx=>C.forEach((row,dy)=>[...row].forEach((ch,dx)=>{if(ch!=='.')g[11+dy][cx+dx]=ch})));
+  return spr(g.map(r=>r.join('')),{k:'#07060d',m:'#4b4290',g:'#1f1a3c',d:'#141129',t:'#8f88bd',s:'#4b4290',n:'#d8cff0',y:'#ff4d5e',o:'#ff8a3d',w:'#f4ecd8',b:'#b8541f'},s);
+}
+
+/* ================= components ================= */
+const statusBar=(dark)=>`<div class="sb"><span>14:39</span><span class="r"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span style="font-size:13px">5G</span><span class="batt"><i></i></span></span></div>`;
+const sig=(n)=>`<span class="sig">${[4,6,9,12].map((h,i)=>`<i style="height:${h}px" class="${i<n?'':'off'}"></i>`).join('')}</span>`;
+const seg=(n,tot,c)=>`<span class="seg" style="--c:${c}">${Array.from({length:tot},(_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('')}</span>`;
+function hud(o={}){
+  return `<div class="hud">
+    <div class="logo">${o.mini?'':spr(["..k..",".kck.","kccck",".kck.","..k.."],{k:'#ff5e8a',c:'#ffc94d'},3)}JARVIS<em>${o.mini?'':'.DUO'}</em></div>
+    <div class="link">${sig(4)}${o.mini?'5G':'5G ▸ HOME-PC'}</div>
+    <div class="grow"></div>
+    ${o.noEnergy?'':`<div class="energy">5H ${seg(o.mini?6:7,o.mini?8:10,'#ffc94d')}${o.mini?'':` 7D ${seg(4,10,'#ff5e8a')}`}</div>`}
+  </div>`;
+}
+const userMsg=(t)=>`<div class="msg me"><div class="box shadow">${t}</div></div>`;
+function jvMsg(body,o={}){
+  return `<div class="msg jv"><div class="box portrait shadow">${robot(3)}</div>
+  <div class="box say shadow"><span class="tag name" style="--c:var(--cyan)">JARVIS</span>${body}${o.more!==false?'<span class="more blink">▼</span>':''}</div></div>`;
+}
+function quest(title,lines){
+  return `<div class="box quest shadow"><span class="tag qt" style="--c:var(--purple);color:#fff">QUEST · ${title}</span>
+  ${lines.map(l=>`<div class="qline ${l.s}"><span class="cb">${l.s==='done'?spr(["....k","...k.","k.k..",".k..."],{k:'#0b1a0b'},2):''}</span>${l.t}${l.s==='now'?'<span class="blink">_</span>':''}${l.chip?`<span class="chip">⚙ ${l.chip}</span>`:''}</div>`).join('')}</div>`;
+}
+const printReply=(compact,sc)=>`打印完成！五个 1:64 锥桶 <b>100%（70/70 层）</b>，用时 <b>21 分 59 秒</b>。热床已降到 <span class="hl">17°C</span>，可以取件啦。
+  ${compact?'':`<div><div class="imgcard">${cones(sc||6)}<div class="cap"><span>BAMBU · A1 mini</span><span>14:24 截图</span></div></div></div>`}`;
+function input(t,on,o={}){
+  return `<div class="box inputbar"><span class="prompt">&gt;</span><span class="txt ${on?'on':''}">${t}${on?'<span class="caret"></span>':''}</span>
+  ${o.steer!==false?`<span class="pbtn oct" style="--c:var(--amber)"><span class="k">B</span>补充</span>`:''}
+  <span class="pbtn oct" style="--c:var(--red);color:#fff"><span class="k" style="color:var(--red)">A</span>${o.sendLabel||'发送'}</span></div>`;
+}
+function cart(icon,t,s,c,v){return `<div class="cart shadow ${v?'v':''}"><div class="label" style="--c:${c}">${spr(icon,IPAL,3)}<div><div class="t">${t}</div><div class="s">${s}</div></div></div></div>`}
+const CARTS=[[CAT,'看猫猫','CAM','#ffc94d'],[TV,'电视音量','TV','#5ef2e0'],[PRN,'打印机','3DP','#ff8a3d'],[CRT,'平板淘宝','SHOP','#ff5e8a']];
+
+const chatPrint=(o={})=>`
+  ${userMsg('看一下 3D 打印机打完没')}
+  ${o.quest!==false?quest('查看打印机',[{s:'done',t:'打开 Bambu Studio',chip:'computer-use'},{s:'done',t:'读取设备页 70/70 层'},{s:'done',t:'核对热床温度'}]):''}
+  ${jvMsg(printReply(o.compact,o.sc))}`;
+const chatTV=()=>`
+  ${userMsg('顺便把客厅电视音量调到 6')}
+  ${quest('电视音量',[{s:'done',t:'识别 Redmi A65',chip:'DLNA'},{s:'now',t:'音量 4 ▸ 5 ▸ 6',chip:'tv_volume.py'}])}`;
+
+/* ================= screens ================= */
+function outerScreen(){
+  return `<div class="screen" style="--w:466px;--h:678px"><div class="bgfx"></div>${statusBar()}<div class="island"></div>
+  <div class="app" style="padding-top:46px">
+    ${hud({mini:true})}
+    <div class="hero">
+      <div class="float">${robot(6)}</div>
+      <div class="box bubble shadow"><div class="meta f8" style="color:var(--cyan)">STATUS · WORKING</div>
+        <div style="font-size:18px;line-height:1.4">正在调电视音量 <span class="blink">…</span></div>
+        <div class="meta">音量 4 ▸ 6 · 已用 0:08</div></div>
+    </div>
+    <div style="padding:14px 18px 0">
+      <div class="box say shadow" style="--b:var(--line);--bg2:var(--p1);padding:16px 14px 10px">
+        <span class="tag name" style="--c:var(--green)">LAST · 14:24</span>
+        <div style="font-size:18px;line-height:1.45">打印完成！五个锥桶 <b style="color:var(--amber);font-weight:normal">70/70 层</b>，热床 17°C，可以取件啦。</div>
+      </div>
+    </div>
+    <div class="carts" style="grid-template-columns:1fr 1fr;padding:16px 21px 0">${CARTS.map(c=>cart(...c)).join('')}</div>
+    <div class="grow"></div>
+    <div style="padding:0 18px 14px">${quest('队列 · 2',[{s:'now',t:'电视音量调到 6',chip:'0:08'},{s:'',t:'音量调好后提醒我'}])}</div>
+    ${input('说点什么…',false,{steer:false})}
+  </div><div class="home"></div></div>`;
+}
+function leftPane(){
+  return `<div style="position:absolute;left:0;top:44px;bottom:0;width:445px;padding:0 26px 0 0;display:flex;flex-direction:column">
+    ${hud({noEnergy:true})}
+    <div style="padding:6px 18px 0 21px;display:flex;flex-direction:column;gap:18px;flex:1">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="float">${robot(5)}</div>
+        <div><div class="f8" style="font-size:16px;color:var(--cyan)">LV.42 JARVIS</div>
+          <div style="font-size:18px">正在调电视音量<span class="blink">…</span></div>
+          <div class="meta">HOME-PC · Codex 桌面端 · 已绑定</div></div>
+      </div>
+      <div><div class="panel-h">SAVE SLOTS · 会话</div>
+        <div class="box slot on"><span class="no">01</span><div style="min-width:0;flex:1"><div class="t">贾维斯 · 手机语音</div><div class="m">进行中 · 2 个任务排队</div></div><span class="led"></span></div>
+        <div class="box slot"><span class="no">02</span><div style="min-width:0;flex:1"><div class="t">mobile-mcp · MIX 3</div><div class="m">14:25 · 巡检正常</div></div></div>
+      </div>
+      <div><div class="panel-h">PARTY · 设备</div>
+        <div class="party">
+          <div class="box mem">${devIcon('pc')}<div class="n">HOME-PC</div><div class="meta"><span class="led"></span> 在线</div></div>
+          <div class="box mem">${devIcon('phone')}<div class="n">MIX 3</div><div class="meta"><span class="led"></span> 监听</div></div>
+          <div class="box mem">${devIcon('pad')}<div class="n">PAD 2 SE</div><div class="meta"><span class="led y"></span> 待机</div></div>
+        </div></div>
+      <div><div class="panel-h">ENERGY · Codex 额度</div>
+        <div class="box quota">
+          <div class="row">5H ${seg(7,14,'#ffc94d')}<b>68%</b></div>
+          <div class="row">7D ${seg(6,14,'#ff5e8a')}<b>41%</b></div>
+        </div></div>
+    </div>
+  </div>`;
+}
+function innerLandscape(){
+  return `<div class="screen crease-v" style="--w:890px;--h:626px"><div class="bgfx"></div>${statusBar()}<div class="punch" style="right:200px"></div>
+    ${leftPane()}
+    <div style="position:absolute;left:445px;top:44px;right:0;bottom:0;display:flex;flex-direction:column;padding-left:14px">
+      <div class="tabs" style="padding-top:8px">
+        <span class="tab on">对话</span><span class="tab">任务<span class="n">2</span></span><span class="tab">素材</span>
+      </div>
+      <div class="chat" style="padding-top:12px">${chatPrint({quest:false,sc:5})}${chatTV()}</div>
+      ${input('音量调好后提醒我一下',true)}
+    </div>
+    <div class="home"></div></div>`;
+}
+function innerPortrait(){
+  return `<div class="screen crease-h" style="--w:626px;--h:890px"><div class="bgfx"></div>${statusBar()}<div class="punch" style="left:50%;margin-left:-7px"></div>
+  <div class="app" style="padding-top:46px">
+    ${hud()}
+    <div class="tabs" style="padding-top:6px">
+      <span class="tab on">对话</span><span class="tab">任务<span class="n">2</span></span><span class="tab">设备</span><span class="tab">存档</span>
+      <span class="grow"></span><span class="pbtn oct" style="--c:var(--p3);color:var(--ink)">+ 新会话</span>
+    </div>
+    <div class="chat">${chatPrint()}${chatTV()}</div>
+    <div class="carts" style="grid-template-columns:repeat(4,1fr);padding:4px 21px 8px">${CARTS.map(c=>cart(...c,true)).join('')}</div>
+    ${input('音量调好后提醒我一下',true)}
+  </div><div class="home"></div></div>`;
+}
+function deck(){
+  const r1='QWERTYUIOP'.split(''),r2='ASDFGHJKL'.split(''),r3='ZXCVBNM'.split('');
+  const k=(c,p)=>`<span class="key ${p?'press':''}">${c}</span>`;
+  return `<div class="deck">
+    <span class="screw" style="left:12px;top:22px"></span><span class="screw" style="right:12px;top:22px"></span>
+    <div class="brand"><span class="nm">JARVIS ARCADE</span><span class="stripe"></span><span class="sub">DUO-01 · 中</span><span class="grill">${'<i></i>'.repeat(12)}</span></div>
+    <div class="lcd">
+      <div class="l1">提醒我十分钟后<span class="py">qu</span><span>取件</span><span class="cur"></span><span class="grow"></span><span class="f8" style="font-size:12px">STEER ▸ 本轮</span></div>
+      <div class="l2"><span class="on"><i>1</i>取</span><span><i>2</i>去</span><span><i>3</i>区</span><span><i>4</i>曲</span><span><i>5</i>趣</span><span><i>6</i>渠</span></div>
+    </div>
+    <div class="keys">
+      <div class="krow">${r1.map(c=>k(c,c==='U')).join('')}</div>
+      <div class="krow">${r2.map(c=>k(c)).join('')}</div>
+      <div class="krow"><span class="key fn w">中/英</span>${r3.map(c=>k(c)).join('')}<span class="key fn w">⌫</span></div>
+    </div>
+    <div class="ctrl">
+      <div class="stick"><div class="base"></div><div class="gate"></div><div class="ball">${spr(BALL,{k:'#19151c',r:'#e0303f',w:'#ffb3b9'},6)}</div>
+        <span class="lb" style="left:-2px;top:-14px">↑ 历史</span></div>
+      <div class="mid">
+        <div class="pills"><div class="pill"><i></i>SELECT · 快捷</div><div class="pill"><i></i>START · 新局</div></div>
+        <div class="space">空 格</div>
+        <div class="meta" style="color:#8a7a62">INSERT COIN ◆ 5H 68%</div>
+      </div>
+      <div class="abxy">
+        <span class="ab" style="--c:#3d7bd9;left:52px;top:0">X</span>
+        <span class="ab" style="--c:#38a85a;left:0;top:40px">Y</span>
+        <span class="ab" style="--c:#e0303f;left:104px;top:40px">A</span>
+        <span class="ab" style="--c:#e9b21e;left:52px;top:80px;color:#2a1d1f">B</span>
+        <span class="abl" style="left:112px;top:-2px">停止</span><span class="abl" style="left:0;top:2px">语音</span>
+        <span class="abl" style="left:110px;top:98px">发送</span><span class="abl" style="left:4px;top:110px">补充</span>
+      </div>
+    </div>
+    <div class="home dark"></div>
+  </div>`;
+}
+function halfFold(){
+  return `<div class="screen crease-h" style="--w:626px;--h:890px"><div class="bgfx"></div>${statusBar()}<div class="punch" style="left:50%;margin-left:-7px"></div>
+  <div style="position:absolute;left:0;right:0;top:46px;height:399px;display:flex;flex-direction:column">
+    ${hud()}
+    <div class="chat" style="padding-bottom:22px">
+      ${userMsg('看一下 3D 打印机打完没')}
+      ${jvMsg(`打印完成！五个锥桶 <b>70/70 层</b>，热床 <span class="hl">17°C</span>，可以取件啦。`,{more:false})}
+      ${userMsg('顺便把客厅电视音量调到 6')}
+      ${quest('电视音量',[{s:'done',t:'识别 Redmi A65',chip:'DLNA'},{s:'now',t:'音量 4 ▸ 5 ▸ 6',chip:'tv_volume.py'}])}
+    </div>
+  </div>
+  ${deck()}</div>`;
+}
+const dev=(inner,r)=>`<div class="device" style="--r:${r}px">${inner}</div>`;
+function fold3d(){
+  const s=halfFold();
+  return `<div class="stage3d"><div class="floor"></div><div class="rig">
+    <div class="half top"><div class="clip">${s}</div></div>
+    <div class="half bot"><div class="clip">${s}</div></div>
+  </div></div>`;
+}
+
+/* ================= render ================= */
+const V={
+  outer:()=>dev(outerScreen(),56),
+  landscape:()=>dev(innerLandscape(),46),
+  portrait:()=>dev(innerPortrait(),46),
+  fold:()=>dev(halfFold(),46),
+  fold3d:()=>fold3d(),
+};
+const view=location.hash.slice(1);
+const root=document.getElementById('root');
+if(V[view]){
+  document.body.style.background='transparent';
+  root.innerHTML=`<div id="shot" style="display:inline-block;padding:40px">${V[view]()}</div>`;
+}else{
+  root.innerHTML=`<div class="gallery">
+    <div class="g-title"><h1>JARVIS // DUO</h1><p>iPhone Duo 像素风交互客户端 · 屏幕样式 v0.1</p></div>
+    <div class="g-row">
+      <div class="g-item">${V.outer()}<div class="g-cap"><b>01</b>外屏 · 掌机模式<span>5.4" · 466×678 pt · 快速查看状态和一键卡带</span></div></div>
+      <div class="g-item">${V.landscape()}<div class="g-cap"><b>02</b>内屏横向 · 双栏<span>7.6" · 890×626 pt · 左存档/设备，右对话，折痕留空</span></div></div>
+    </div>
+    <div class="g-row">
+      <div class="g-item">${V.portrait()}<div class="g-cap"><b>03</b>内屏竖向 · 平铺<span>626×890 pt · 完整对话流 + 卡带快捷</span></div></div>
+      <div class="g-item">${V.fold()}<div class="g-cap"><b>04</b>半折 · 街机模式<span>上半屏对话 / 下半屏街机键盘</span></div></div>
+      <div class="g-item">${V.fold3d()}<div class="g-cap"><b>04′</b>半折立体示意</div></div>
+    </div></div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[mcp_servers.mobile-mcp]
+command = 'node'
+args = ['C:\path\to\node_modules\@mobilenext\mobile-mcp\lib\index.js']
+
+[mcp_servers.mobile-mcp.env]
+ANDROID_HOME = 'C:\Android\Sdk'
+MOBILEMCP_DISABLE_TELEMETRY = "1"

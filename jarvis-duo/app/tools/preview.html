@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>JARVIS // DUO preview</title>
+<style>
+body{margin:0;background:#07060d;font-family:sans-serif;color:#f4ecd8}
+.wrap{display:flex;flex-wrap:wrap;gap:48px;padding:40px;align-items:flex-end}
+.dev{padding:9px;border-radius:var(--r);background:linear-gradient(140deg,#6d6a74,#2a2930 22%,#16151a 50%,#2f2d35 78%,#5c5963);box-shadow:0 30px 60px -20px #000,0 0 0 1px #000}
+.dev iframe{display:block;border:0;border-radius:calc(var(--r) - 9px);background:#0e0c1a}
+.single{padding:30px;display:inline-block}
+</style></head><body>
+<script>
+const q = new URLSearchParams(location.search);
+const t = q.get('t') || '';
+const base = q.get('base') || 'http://127.0.0.1:8764/';
+const V = {
+  outer: [466, 678, 52, 'arcade=0'],
+  outerdeck: [466, 678, 52, 'arcade=0&deck=1'],
+  landscape: [890, 626, 44, 'arcade=0'],
+  landdeck: [890, 626, 44, 'arcade=0&deck=1'],
+  portrait: [626, 890, 44, 'arcade=0'],
+  fold: [626, 890, 44, 'arcade=1'],
+};
+const one = q.get('v');
+const list = one ? [one] : Object.keys(V);
+document.body.innerHTML = `<div class="${one ? 'single' : 'wrap'}">` + list.map(k => {
+  const [w, h, r, extra] = V[k];
+  return `<div class="dev" style="--r:${r}px"><iframe width="${w}" height="${h}" src="${base}#t=${encodeURIComponent(t)}&${extra}&poll=1"></iframe></div>`;
+}).join('') + '</div>';
+</script></body></html>

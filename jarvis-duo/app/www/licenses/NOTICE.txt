@@ -1,0 +1,7 @@
+The bundled pinyin.txt was generated from AOSP PinyinIME using app/tools/build_pinyin.py.
+Source: https://android.googlesource.com/platform/packages/inputmethods/PinyinIME/+/refs/heads/main/jni/data/rawdict_utf16_65105_freq.txt
+Copyright (C) The Android Open Source Project. Apache License 2.0.
+
+Bundled pixel fonts are from the Fusion Pixel Font project.
+Source: https://github.com/TakWolf/fusion-pixel-font
+See fusion-pixel-OFL.txt for the copyright and SIL Open Font License.

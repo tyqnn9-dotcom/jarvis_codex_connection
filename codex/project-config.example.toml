@@ -1,0 +1,4 @@
+# Optional project-level settings for the locally trusted Codex project.
+# Copy into the installed project's .codex/config.toml if needed.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
