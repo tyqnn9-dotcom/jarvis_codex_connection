@@ -3,7 +3,7 @@
 Lets the iPhone Duo client talk to the desktop Codex thread "贾维斯 · 手机语音" through the same
 paths the Jarvis voice listener already uses:
 
-* new instructions  -> ``codex queue --thread``
+* new instructions  -> ``codex queue --resume --thread``
 * live progress     -> app-server ``thread/turns/list`` (read only)
 * same-turn steer   -> desktop relay named pipe (``turn/steer``)
 * stop              -> desktop relay named pipe (``turn/interrupt``)
@@ -390,13 +390,15 @@ class Hub:
         prompt = f"{text}\n\n{DUO_INSTRUCTION}"
         with self.send_lock:
             result = subprocess.run(
-                [self.executable, "queue", "--thread", thread_id, "--message", prompt],
+                [self.executable, "queue", "--resume", "--thread", thread_id, "--message", prompt],
                 cwd=thread["cwd"] if thread["cwd"] and Path(thread["cwd"]).is_dir() else WORK_PROJECT,
                 capture_output=True, encoding="utf-8", errors="replace",
                 creationflags=subprocess.CREATE_NO_WINDOW, timeout=25,
             )
         if result.returncode:
             raise ConversationError(result.stderr.strip()[:300] or "无法把指令交给桌面 Codex")
+        if "could not resume thread" in result.stderr.casefold():
+            log("Codex 已接受指令，但未能唤起会话", thread_id)
         self.poke.set()
 
     def steer(self, turn_id: str, text: str) -> str:
