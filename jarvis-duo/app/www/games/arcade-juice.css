@@ -1,0 +1,7 @@
+.duo-music{justify-self:end;white-space:nowrap;min-height:36px;font-size:.82rem;line-height:1.25}
+.duo-music[aria-pressed=true]{color:#86eee3;border-color:#588b8c}
+.duo-music[aria-pressed=false]{color:#c4adc9}
+@media(prefers-reduced-motion:no-preference){
+  .timer.urgent,.time.urgent{animation:duo-timer-glow 1.08s ease-in-out infinite alternate}
+  @keyframes duo-timer-glow{to{text-shadow:0 0 8px #ff7894}}
+}

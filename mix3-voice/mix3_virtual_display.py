@@ -12,11 +12,11 @@ from threading import Condition, Thread
 import time
 from pathlib import Path
 
-from mix3_connection import ADB, CONFIG, ROOT, adb, device_serial
+from mix3_connection import ADB, ROOT, adb, device_serial
 
 
 VERSION = "5.0.1"
-SERVER = Path(CONFIG.get("scrcpy_server") or ROOT.parent / "scrcpy" / f"scrcpy-win64-v{VERSION}" / "scrcpy-server")
+SERVER = ROOT.parent / "scrcpy" / f"scrcpy-win64-v{VERSION}" / "scrcpy-server"
 DEPENDENCIES = ROOT / "runtime" / "virtual-screen-lib"
 DISPLAY = re.compile(r"New display: .*\(id=(\d+)\)")
 COMPONENT = re.compile(r"[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+")

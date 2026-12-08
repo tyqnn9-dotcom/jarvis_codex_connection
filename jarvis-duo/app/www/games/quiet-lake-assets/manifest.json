@@ -1,0 +1,1546 @@
+{
+  "schema": "quiet-lake-assets/v1",
+  "generatedAt": "2026-12-06T10:01:07.527Z",
+  "artDirection": "Studio Ghibli / Slackwater Hand-Painted Watercolor & Gouache",
+  "maps": {
+    "jiangnan": {
+      "sail": {
+        "file": "maps/jiangnan_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 230870
+      },
+      "horizon": {
+        "file": "maps/jiangnan_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 132222
+      },
+      "horizonCove": {
+        "file": "maps/jiangnan_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 238900
+      },
+      "horizonDeep": {
+        "file": "maps/jiangnan_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 73512
+      }
+    },
+    "mountain": {
+      "sail": {
+        "file": "maps/mountain_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 341730
+      },
+      "horizon": {
+        "file": "maps/mountain_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 142290
+      },
+      "horizonCove": {
+        "file": "maps/mountain_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 237140
+      },
+      "horizonDeep": {
+        "file": "maps/mountain_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 111454
+      }
+    },
+    "yangtze": {
+      "sail": {
+        "file": "maps/yangtze_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 131306
+      },
+      "horizon": {
+        "file": "maps/yangtze_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 70906
+      },
+      "horizonCove": {
+        "file": "maps/yangtze_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83338
+      },
+      "horizonDeep": {
+        "file": "maps/yangtze_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 79810
+      }
+    },
+    "north": {
+      "sail": {
+        "file": "maps/north_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 235692
+      },
+      "horizon": {
+        "file": "maps/north_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 158530
+      },
+      "horizonCove": {
+        "file": "maps/north_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 138118
+      },
+      "horizonDeep": {
+        "file": "maps/north_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107698
+      }
+    },
+    "karst": {
+      "sail": {
+        "file": "maps/karst_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 275346
+      },
+      "horizon": {
+        "file": "maps/karst_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85828
+      },
+      "horizonCove": {
+        "file": "maps/karst_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 165878
+      },
+      "horizonDeep": {
+        "file": "maps/karst_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 116608
+      }
+    },
+    "lingnan": {
+      "sail": {
+        "file": "maps/lingnan_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 164882
+      },
+      "horizon": {
+        "file": "maps/lingnan_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 121010
+      },
+      "horizonCove": {
+        "file": "maps/lingnan_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 259500
+      },
+      "horizonDeep": {
+        "file": "maps/lingnan_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 123294
+      }
+    },
+    "plateau": {
+      "sail": {
+        "file": "maps/plateau_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 211598
+      },
+      "horizon": {
+        "file": "maps/plateau_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 117208
+      },
+      "horizonCove": {
+        "file": "maps/plateau_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 164256
+      },
+      "horizonDeep": {
+        "file": "maps/plateau_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 130040
+      }
+    },
+    "yellowriver": {
+      "sail": {
+        "file": "maps/yellowriver_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 280616
+      },
+      "horizon": {
+        "file": "maps/yellowriver_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 87890
+      },
+      "horizonCove": {
+        "file": "maps/yellowriver_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 165032
+      },
+      "horizonDeep": {
+        "file": "maps/yellowriver_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 197414
+      }
+    },
+    "dongting": {
+      "sail": {
+        "file": "maps/dongting_sail.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 241966
+      },
+      "horizon": {
+        "file": "maps/dongting_horizon.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 96640
+      },
+      "horizonCove": {
+        "file": "maps/dongting_horizon_cove.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 160154
+      },
+      "horizonDeep": {
+        "file": "maps/dongting_horizon_deep.webp",
+        "width": 1024,
+        "height": 768,
+        "bytes": 92410
+      }
+    }
+  },
+  "cockpit": {
+    "layers": {
+      "deck_base": {
+        "file": "cockpit/deck_base.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 162814
+      },
+      "bow_overlay": {
+        "file": "cockpit/bow_overlay.webp",
+        "width": 773,
+        "height": 346,
+        "bytes": 35870
+      },
+      "rod_reel": {
+        "file": "cockpit/rod_reel.webp",
+        "width": 165,
+        "height": 361,
+        "bytes": 11466
+      },
+      "landing_net": {
+        "file": "cockpit/landing_net.webp",
+        "width": 156,
+        "height": 362,
+        "bytes": 20054
+      }
+    },
+    "hotspots": {
+      "depthDial": {
+        "cx": 0.34,
+        "cy": 0.258,
+        "r": 0.082,
+        "label": "调深黄铜表盘"
+      },
+      "tensionBar": {
+        "x": 0.502,
+        "y": 0.218,
+        "w": 0.256,
+        "h": 0.08,
+        "label": "张力仪表槽"
+      },
+      "tackleBox": {
+        "x": 0.1,
+        "y": 0.45,
+        "w": 0.39,
+        "h": 0.42,
+        "label": "钓线与浮漂工具箱"
+      },
+      "lineSpools": [
+        {
+          "idx": 0,
+          "lineNo": 0.8,
+          "cx": 0.218,
+          "cy": 0.752,
+          "r": 0.042,
+          "color": "#e2e6ea"
+        },
+        {
+          "idx": 1,
+          "lineNo": 1.5,
+          "cx": 0.264,
+          "cy": 0.728,
+          "r": 0.042,
+          "color": "#6cb89c"
+        },
+        {
+          "idx": 2,
+          "lineNo": 3,
+          "cx": 0.31,
+          "cy": 0.702,
+          "r": 0.042,
+          "color": "#e4a342"
+        },
+        {
+          "idx": 3,
+          "lineNo": 6,
+          "cx": 0.354,
+          "cy": 0.678,
+          "r": 0.042,
+          "color": "#c45b35"
+        },
+        {
+          "idx": 4,
+          "lineNo": 10,
+          "cx": 0.398,
+          "cy": 0.654,
+          "r": 0.042,
+          "color": "#d8b44c"
+        }
+      ],
+      "chumJar": {
+        "cx": 0.476,
+        "cy": 0.562,
+        "r": 0.078,
+        "label": "青瓷小米打窝罐"
+      },
+      "rodDeckZone": {
+        "x": 0.52,
+        "y": 0.4,
+        "w": 0.34,
+        "h": 0.55,
+        "label": "鱼竿持握/提竿/遛鱼区"
+      },
+      "landingNetZone": {
+        "x": 0.76,
+        "y": 0.5,
+        "w": 0.2,
+        "h": 0.42,
+        "label": "抄网上鱼区"
+      }
+    }
+  },
+  "sprites": {
+    "boat_top": {
+      "file": "sprites/boat_top.webp",
+      "width": 320,
+      "height": 731,
+      "bytes": 51344
+    },
+    "angler_top": {
+      "file": "sprites/angler_top.webp",
+      "width": 284,
+      "height": 312,
+      "bytes": 17898
+    },
+    "oar_left": {
+      "file": "sprites/oar_left.webp",
+      "width": 81,
+      "height": 640,
+      "bytes": 9298
+    },
+    "oar_right": {
+      "file": "sprites/oar_right.webp",
+      "width": 69,
+      "height": 640,
+      "bytes": 8802
+    },
+    "float_7mu": {
+      "file": "sprites/float_7mu.webp",
+      "width": 66,
+      "height": 680,
+      "bytes": 8442
+    },
+    "otter_swim": {
+      "file": "sprites/otter_swim.webp",
+      "width": 114,
+      "height": 347,
+      "bytes": 8248
+    },
+    "otter_float": {
+      "file": "sprites/otter_float.webp",
+      "width": 247,
+      "height": 306,
+      "bytes": 9256
+    },
+    "lotus_flower": {
+      "file": "sprites/lotus_flower.webp",
+      "width": 155,
+      "height": 140,
+      "bytes": 5890
+    },
+    "lily_pad": {
+      "file": "sprites/lily_pad.webp",
+      "width": 134,
+      "height": 130,
+      "bytes": 3632
+    },
+    "maple_leaves": {
+      "file": "sprites/maple_leaves.webp",
+      "width": 154,
+      "height": 134,
+      "bytes": 5838
+    }
+  },
+  "fish": [
+    {
+      "id": 0,
+      "name": "鲫鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_000.webp",
+      "width": 310,
+      "height": 181,
+      "bytes": 12114
+    },
+    {
+      "id": 1,
+      "name": "银鲫",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_001.webp",
+      "width": 307,
+      "height": 186,
+      "bytes": 12760
+    },
+    {
+      "id": 2,
+      "name": "高背鲫",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_002.webp",
+      "width": 315,
+      "height": 206,
+      "bytes": 13530
+    },
+    {
+      "id": 3,
+      "name": "鲤鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_003.webp",
+      "width": 328,
+      "height": 173,
+      "bytes": 14044
+    },
+    {
+      "id": 4,
+      "name": "黄河鲤",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_004.webp",
+      "width": 331,
+      "height": 150,
+      "bytes": 12788
+    },
+    {
+      "id": 5,
+      "name": "锦鲤",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_005.webp",
+      "width": 323,
+      "height": 167,
+      "bytes": 12564
+    },
+    {
+      "id": 6,
+      "name": "草鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_006.webp",
+      "width": 332,
+      "height": 153,
+      "bytes": 12268
+    },
+    {
+      "id": 7,
+      "name": "青鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_007.webp",
+      "width": 326,
+      "height": 169,
+      "bytes": 11338
+    },
+    {
+      "id": 8,
+      "name": "白鲢",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_008.webp",
+      "width": 332,
+      "height": 156,
+      "bytes": 10974
+    },
+    {
+      "id": 9,
+      "name": "花鲢",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_009.webp",
+      "width": 325,
+      "height": 164,
+      "bytes": 12198
+    },
+    {
+      "id": 10,
+      "name": "团头鲂",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_010.webp",
+      "width": 309,
+      "height": 203,
+      "bytes": 12972
+    },
+    {
+      "id": 11,
+      "name": "长春鳊",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_011.webp",
+      "width": 313,
+      "height": 188,
+      "bytes": 11570
+    },
+    {
+      "id": 12,
+      "name": "三角鲂",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_012.webp",
+      "width": 307,
+      "height": 206,
+      "bytes": 13280
+    },
+    {
+      "id": 13,
+      "name": "餐条",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_013.webp",
+      "width": 283,
+      "height": 116,
+      "bytes": 6704
+    },
+    {
+      "id": 14,
+      "name": "翘嘴鲌",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_014.webp",
+      "width": 319,
+      "height": 148,
+      "bytes": 9638
+    },
+    {
+      "id": 15,
+      "name": "蒙古鲌",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_015.webp",
+      "width": 312,
+      "height": 141,
+      "bytes": 9418
+    },
+    {
+      "id": 16,
+      "name": "红鳍原鲌",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_016.webp",
+      "width": 330,
+      "height": 200,
+      "bytes": 14324
+    },
+    {
+      "id": 17,
+      "name": "青梢鲌",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_017.webp",
+      "width": 321,
+      "height": 154,
+      "bytes": 11030
+    },
+    {
+      "id": 18,
+      "name": "鳡鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_018.webp",
+      "width": 336,
+      "height": 158,
+      "bytes": 11178
+    },
+    {
+      "id": 19,
+      "name": "鯮鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_019.webp",
+      "width": 328,
+      "height": 110,
+      "bytes": 6978
+    },
+    {
+      "id": 20,
+      "name": "赤眼鳟",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_020.webp",
+      "width": 321,
+      "height": 149,
+      "bytes": 10378
+    },
+    {
+      "id": 21,
+      "name": "宽鳍鱲",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_021.webp",
+      "width": 320,
+      "height": 174,
+      "bytes": 13158
+    },
+    {
+      "id": 22,
+      "name": "马口鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_022.webp",
+      "width": 323,
+      "height": 124,
+      "bytes": 9886
+    },
+    {
+      "id": 23,
+      "name": "长鳍马口鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_023.webp",
+      "width": 330,
+      "height": 176,
+      "bytes": 12816
+    },
+    {
+      "id": 24,
+      "name": "麦穗鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_024.webp",
+      "width": 332,
+      "height": 142,
+      "bytes": 10204
+    },
+    {
+      "id": 25,
+      "name": "中华鳑鲏",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_025.webp",
+      "width": 296,
+      "height": 160,
+      "bytes": 10976
+    },
+    {
+      "id": 26,
+      "name": "高体鳑鲏",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_026.webp",
+      "width": 320,
+      "height": 173,
+      "bytes": 13464
+    },
+    {
+      "id": 27,
+      "name": "彩石鳑鲏",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_027.webp",
+      "width": 313,
+      "height": 174,
+      "bytes": 13666
+    },
+    {
+      "id": 28,
+      "name": "兴凯鱊",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_028.webp",
+      "width": 320,
+      "height": 168,
+      "bytes": 12112
+    },
+    {
+      "id": 29,
+      "name": "光唇鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_029.webp",
+      "width": 317,
+      "height": 152,
+      "bytes": 11314
+    },
+    {
+      "id": 30,
+      "name": "云南光唇鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_030.webp",
+      "width": 321,
+      "height": 160,
+      "bytes": 11666
+    },
+    {
+      "id": 31,
+      "name": "军鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_031.webp",
+      "width": 336,
+      "height": 176,
+      "bytes": 13600
+    },
+    {
+      "id": 32,
+      "name": "中华倒刺鲃",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_032.webp",
+      "width": 400,
+      "height": 172,
+      "bytes": 20628
+    },
+    {
+      "id": 33,
+      "name": "齐口裂腹鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_033.webp",
+      "width": 400,
+      "height": 160,
+      "bytes": 18564
+    },
+    {
+      "id": 34,
+      "name": "重口裂腹鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_034.webp",
+      "width": 400,
+      "height": 154,
+      "bytes": 18330
+    },
+    {
+      "id": 35,
+      "name": "白甲鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_035.webp",
+      "width": 396,
+      "height": 177,
+      "bytes": 15506
+    },
+    {
+      "id": 36,
+      "name": "华鲮",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_036.webp",
+      "width": 400,
+      "height": 161,
+      "bytes": 17604
+    },
+    {
+      "id": 37,
+      "name": "土鲮",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_037.webp",
+      "width": 400,
+      "height": 161,
+      "bytes": 18098
+    },
+    {
+      "id": 38,
+      "name": "卷口鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_038.webp",
+      "width": 396,
+      "height": 167,
+      "bytes": 12984
+    },
+    {
+      "id": 39,
+      "name": "抚仙金线鲃",
+      "family": "鲤科",
+      "rarity": 3,
+      "file": "fish/sp_039.webp",
+      "width": 384,
+      "height": 160,
+      "bytes": 10888
+    },
+    {
+      "id": 40,
+      "name": "铜鱼",
+      "family": "鲤科",
+      "rarity": 1,
+      "file": "fish/sp_040.webp",
+      "width": 317,
+      "height": 139,
+      "bytes": 10400
+    },
+    {
+      "id": 41,
+      "name": "唇䱻",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_041.webp",
+      "width": 328,
+      "height": 140,
+      "bytes": 10450
+    },
+    {
+      "id": 42,
+      "name": "花䱻",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_042.webp",
+      "width": 328,
+      "height": 149,
+      "bytes": 11408
+    },
+    {
+      "id": 43,
+      "name": "棒花鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_043.webp",
+      "width": 313,
+      "height": 129,
+      "bytes": 9070
+    },
+    {
+      "id": 44,
+      "name": "蛇鮈",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_044.webp",
+      "width": 322,
+      "height": 112,
+      "bytes": 7586
+    },
+    {
+      "id": 45,
+      "name": "瓦氏雅罗鱼",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_045.webp",
+      "width": 317,
+      "height": 142,
+      "bytes": 10012
+    },
+    {
+      "id": 46,
+      "name": "湖拟鲤",
+      "family": "鲤科",
+      "rarity": 0,
+      "file": "fish/sp_046.webp",
+      "width": 317,
+      "height": 153,
+      "bytes": 11288
+    },
+    {
+      "id": 47,
+      "name": "唐鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_047.webp",
+      "width": 284,
+      "height": 108,
+      "bytes": 8102
+    },
+    {
+      "id": 48,
+      "name": "胭脂鱼",
+      "family": "亚口鱼科",
+      "rarity": 3,
+      "file": "fish/sp_048.webp",
+      "width": 325,
+      "height": 221,
+      "bytes": 14500
+    },
+    {
+      "id": 49,
+      "name": "鳜鱼",
+      "family": "鳜科",
+      "rarity": 1,
+      "file": "fish/sp_049.webp",
+      "width": 321,
+      "height": 185,
+      "bytes": 14270
+    },
+    {
+      "id": 50,
+      "name": "斑鳜",
+      "family": "鳜科",
+      "rarity": 2,
+      "file": "fish/sp_050.webp",
+      "width": 321,
+      "height": 160,
+      "bytes": 15090
+    },
+    {
+      "id": 51,
+      "name": "大眼鳜",
+      "family": "鳜科",
+      "rarity": 1,
+      "file": "fish/sp_051.webp",
+      "width": 311,
+      "height": 167,
+      "bytes": 13972
+    },
+    {
+      "id": 52,
+      "name": "暗鳜",
+      "family": "鳜科",
+      "rarity": 2,
+      "file": "fish/sp_052.webp",
+      "width": 317,
+      "height": 170,
+      "bytes": 12614
+    },
+    {
+      "id": 53,
+      "name": "松江鲈",
+      "family": "杜父鱼科",
+      "rarity": 3,
+      "file": "fish/sp_053.webp",
+      "width": 320,
+      "height": 134,
+      "bytes": 12034
+    },
+    {
+      "id": 54,
+      "name": "大口黑鲈",
+      "family": "太阳鱼科",
+      "rarity": 1,
+      "file": "fish/sp_054.webp",
+      "width": 320,
+      "height": 146,
+      "bytes": 12702
+    },
+    {
+      "id": 55,
+      "name": "蓝鳃太阳鱼",
+      "family": "太阳鱼科",
+      "rarity": 0,
+      "file": "fish/sp_055.webp",
+      "width": 291,
+      "height": 181,
+      "bytes": 13446
+    },
+    {
+      "id": 56,
+      "name": "罗非鱼",
+      "family": "慈鲷科",
+      "rarity": 0,
+      "file": "fish/sp_056.webp",
+      "width": 400,
+      "height": 233,
+      "bytes": 30882
+    },
+    {
+      "id": 57,
+      "name": "星洲红鱼",
+      "family": "慈鲷科",
+      "rarity": 1,
+      "file": "fish/sp_057.webp",
+      "width": 400,
+      "height": 237,
+      "bytes": 22036
+    },
+    {
+      "id": 58,
+      "name": "黄颡鱼",
+      "family": "鲿科",
+      "rarity": 0,
+      "file": "fish/sp_058.webp",
+      "width": 400,
+      "height": 146,
+      "bytes": 19524
+    },
+    {
+      "id": 59,
+      "name": "瓦氏黄颡鱼",
+      "family": "鲿科",
+      "rarity": 1,
+      "file": "fish/sp_059.webp",
+      "width": 400,
+      "height": 143,
+      "bytes": 19552
+    },
+    {
+      "id": 60,
+      "name": "长吻鮠",
+      "family": "鲿科",
+      "rarity": 2,
+      "file": "fish/sp_060.webp",
+      "width": 400,
+      "height": 154,
+      "bytes": 16526
+    },
+    {
+      "id": 61,
+      "name": "乌苏里拟鲿",
+      "family": "鲿科",
+      "rarity": 1,
+      "file": "fish/sp_061.webp",
+      "width": 400,
+      "height": 161,
+      "bytes": 18188
+    },
+    {
+      "id": 62,
+      "name": "斑鳠",
+      "family": "鲿科",
+      "rarity": 2,
+      "file": "fish/sp_062.webp",
+      "width": 400,
+      "height": 142,
+      "bytes": 19720
+    },
+    {
+      "id": 63,
+      "name": "大鳍鳠",
+      "family": "鲿科",
+      "rarity": 1,
+      "file": "fish/sp_063.webp",
+      "width": 400,
+      "height": 131,
+      "bytes": 19386
+    },
+    {
+      "id": 64,
+      "name": "丝尾鳠",
+      "family": "鲿科",
+      "rarity": 2,
+      "file": "fish/sp_064.webp",
+      "width": 400,
+      "height": 138,
+      "bytes": 18474
+    },
+    {
+      "id": 65,
+      "name": "巨魾",
+      "family": "鮡科",
+      "rarity": 3,
+      "file": "fish/sp_065.webp",
+      "width": 400,
+      "height": 171,
+      "bytes": 21380
+    },
+    {
+      "id": 66,
+      "name": "中华纹胸鮡",
+      "family": "鮡科",
+      "rarity": 1,
+      "file": "fish/sp_066.webp",
+      "width": 364,
+      "height": 149,
+      "bytes": 13824
+    },
+    {
+      "id": 67,
+      "name": "大口鲇",
+      "family": "鲇科",
+      "rarity": 1,
+      "file": "fish/sp_067.webp",
+      "width": 400,
+      "height": 110,
+      "bytes": 15364
+    },
+    {
+      "id": 68,
+      "name": "怀头鲇",
+      "family": "鲇科",
+      "rarity": 2,
+      "file": "fish/sp_068.webp",
+      "width": 400,
+      "height": 106,
+      "bytes": 15642
+    },
+    {
+      "id": 69,
+      "name": "胡子鲶",
+      "family": "胡子鲶科",
+      "rarity": 0,
+      "file": "fish/sp_069.webp",
+      "width": 400,
+      "height": 97,
+      "bytes": 15550
+    },
+    {
+      "id": 70,
+      "name": "乌鳢",
+      "family": "鳢科",
+      "rarity": 1,
+      "file": "fish/sp_070.webp",
+      "width": 400,
+      "height": 110,
+      "bytes": 19532
+    },
+    {
+      "id": 71,
+      "name": "斑鳢",
+      "family": "鳢科",
+      "rarity": 1,
+      "file": "fish/sp_071.webp",
+      "width": 400,
+      "height": 116,
+      "bytes": 19772
+    },
+    {
+      "id": 72,
+      "name": "月鳢",
+      "family": "鳢科",
+      "rarity": 1,
+      "file": "fish/sp_072.webp",
+      "width": 400,
+      "height": 117,
+      "bytes": 19872
+    },
+    {
+      "id": 73,
+      "name": "白斑狗鱼",
+      "family": "狗鱼科",
+      "rarity": 2,
+      "file": "fish/sp_073.webp",
+      "width": 400,
+      "height": 113,
+      "bytes": 17874
+    },
+    {
+      "id": 74,
+      "name": "黑斑狗鱼",
+      "family": "狗鱼科",
+      "rarity": 2,
+      "file": "fish/sp_074.webp",
+      "width": 400,
+      "height": 106,
+      "bytes": 17770
+    },
+    {
+      "id": 75,
+      "name": "哲罗鲑",
+      "family": "鲑科",
+      "rarity": 3,
+      "file": "fish/sp_075.webp",
+      "width": 400,
+      "height": 128,
+      "bytes": 18216
+    },
+    {
+      "id": 76,
+      "name": "细鳞鲑",
+      "family": "鲑科",
+      "rarity": 2,
+      "file": "fish/sp_076.webp",
+      "width": 400,
+      "height": 146,
+      "bytes": 19206
+    },
+    {
+      "id": 77,
+      "name": "黑龙江茴鱼",
+      "family": "鲑科",
+      "rarity": 2,
+      "file": "fish/sp_077.webp",
+      "width": 400,
+      "height": 177,
+      "bytes": 24018
+    },
+    {
+      "id": 78,
+      "name": "大马哈鱼",
+      "family": "鲑科",
+      "rarity": 2,
+      "file": "fish/sp_078.webp",
+      "width": 400,
+      "height": 156,
+      "bytes": 19088
+    },
+    {
+      "id": 79,
+      "name": "虹鳟",
+      "family": "鲑科",
+      "rarity": 1,
+      "file": "fish/sp_079.webp",
+      "width": 400,
+      "height": 158,
+      "bytes": 21072
+    },
+    {
+      "id": 80,
+      "name": "金鳟",
+      "family": "鲑科",
+      "rarity": 2,
+      "file": "fish/sp_080.webp",
+      "width": 400,
+      "height": 134,
+      "bytes": 15742
+    },
+    {
+      "id": 81,
+      "name": "江鳕",
+      "family": "江鳕科",
+      "rarity": 2,
+      "file": "fish/sp_081.webp",
+      "width": 400,
+      "height": 98,
+      "bytes": 16744
+    },
+    {
+      "id": 82,
+      "name": "中华鲟",
+      "family": "鲟科",
+      "rarity": 3,
+      "file": "fish/sp_082.webp",
+      "width": 400,
+      "height": 88,
+      "bytes": 14128
+    },
+    {
+      "id": 83,
+      "name": "长江鲟",
+      "family": "鲟科",
+      "rarity": 3,
+      "file": "fish/sp_083.webp",
+      "width": 400,
+      "height": 86,
+      "bytes": 14294
+    },
+    {
+      "id": 84,
+      "name": "达氏鳇",
+      "family": "鲟科",
+      "rarity": 3,
+      "file": "fish/sp_084.webp",
+      "width": 400,
+      "height": 97,
+      "bytes": 15136
+    },
+    {
+      "id": 85,
+      "name": "施氏鲟",
+      "family": "鲟科",
+      "rarity": 3,
+      "file": "fish/sp_085.webp",
+      "width": 400,
+      "height": 85,
+      "bytes": 13692
+    },
+    {
+      "id": 86,
+      "name": "日本鳗鲡",
+      "family": "鳗鲡科",
+      "rarity": 2,
+      "file": "fish/sp_086.webp",
+      "width": 400,
+      "height": 66,
+      "bytes": 10324
+    },
+    {
+      "id": 87,
+      "name": "花鳗鲡",
+      "family": "鳗鲡科",
+      "rarity": 3,
+      "file": "fish/sp_087.webp",
+      "width": 400,
+      "height": 71,
+      "bytes": 13642
+    },
+    {
+      "id": 88,
+      "name": "黄鳝",
+      "family": "合鳃鱼科",
+      "rarity": 0,
+      "file": "fish/sp_088.webp",
+      "width": 400,
+      "height": 58,
+      "bytes": 11006
+    },
+    {
+      "id": 89,
+      "name": "中华刺鳅",
+      "family": "刺鳅科",
+      "rarity": 1,
+      "file": "fish/sp_089.webp",
+      "width": 400,
+      "height": 58,
+      "bytes": 10612
+    },
+    {
+      "id": 90,
+      "name": "大刺鳅",
+      "family": "刺鳅科",
+      "rarity": 2,
+      "file": "fish/sp_090.webp",
+      "width": 400,
+      "height": 64,
+      "bytes": 13152
+    },
+    {
+      "id": 91,
+      "name": "泥鳅",
+      "family": "鳅科",
+      "rarity": 0,
+      "file": "fish/sp_091.webp",
+      "width": 400,
+      "height": 100,
+      "bytes": 14300
+    },
+    {
+      "id": 92,
+      "name": "中华沙鳅",
+      "family": "沙鳅科",
+      "rarity": 1,
+      "file": "fish/sp_092.webp",
+      "width": 400,
+      "height": 119,
+      "bytes": 15750
+    },
+    {
+      "id": 93,
+      "name": "沙塘鳢",
+      "family": "塘鳢科",
+      "rarity": 0,
+      "file": "fish/sp_093.webp",
+      "width": 400,
+      "height": 133,
+      "bytes": 19508
+    },
+    {
+      "id": 94,
+      "name": "大银鱼",
+      "family": "银鱼科",
+      "rarity": 1,
+      "file": "fish/sp_094.webp",
+      "width": 400,
+      "height": 121,
+      "bytes": 13186
+    },
+    {
+      "id": 95,
+      "name": "暗纹东方鲀",
+      "family": "鲀科",
+      "rarity": 3,
+      "file": "fish/sp_095.webp",
+      "width": 362,
+      "height": 142,
+      "bytes": 11558
+    },
+    {
+      "id": 96,
+      "name": "叉尾斗鱼",
+      "family": "丝足鲈科",
+      "rarity": 1,
+      "file": "fish/sp_096.webp",
+      "width": 400,
+      "height": 202,
+      "bytes": 28692
+    },
+    {
+      "id": 97,
+      "name": "刀鲚",
+      "family": "鳀科",
+      "rarity": 3,
+      "file": "fish/sp_097.webp",
+      "width": 400,
+      "height": 163,
+      "bytes": 16728
+    },
+    {
+      "id": 98,
+      "name": "爬岩鳅",
+      "family": "爬鳅科",
+      "rarity": 1,
+      "file": "fish/sp_098.webp",
+      "width": 350,
+      "height": 131,
+      "bytes": 12106
+    },
+    {
+      "id": 99,
+      "name": "长薄鳅",
+      "family": "沙鳅科",
+      "rarity": 2,
+      "file": "fish/sp_099.webp",
+      "width": 400,
+      "height": 132,
+      "bytes": 16940
+    },
+    {
+      "id": 100,
+      "name": "青海湖裸鲤",
+      "family": "鲤科",
+      "rarity": 3,
+      "file": "fish/sp_100.webp",
+      "width": 400,
+      "height": 178,
+      "bytes": 19846
+    },
+    {
+      "id": 101,
+      "name": "花斑裸鲤",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_101.webp",
+      "width": 400,
+      "height": 169,
+      "bytes": 18954
+    },
+    {
+      "id": 102,
+      "name": "极边扁咽齿鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_102.webp",
+      "width": 400,
+      "height": 158,
+      "bytes": 16990
+    },
+    {
+      "id": 103,
+      "name": "北方铜鱼",
+      "family": "鲤科",
+      "rarity": 2,
+      "file": "fish/sp_103.webp",
+      "width": 400,
+      "height": 168,
+      "bytes": 21294
+    }
+  ],
+  "audio": {
+    "ambience": {
+      "jiangnan": {
+        "file": "audio/amb_jiangnan.wav",
+        "bytes": 1344044
+      },
+      "mountain": {
+        "file": "audio/amb_mountain.wav",
+        "bytes": 1344044
+      },
+      "yangtze": {
+        "file": "audio/amb_yangtze.wav",
+        "bytes": 1344044
+      },
+      "north": {
+        "file": "audio/amb_north.wav",
+        "bytes": 1344044
+      },
+      "karst": {
+        "file": "audio/amb_karst.wav",
+        "bytes": 1344044
+      },
+      "lingnan": {
+        "file": "audio/amb_lingnan.wav",
+        "bytes": 1344044
+      },
+      "plateau": {
+        "file": "audio/amb_plateau.wav",
+        "bytes": 1344044
+      },
+      "yellowriver": {
+        "file": "audio/amb_yellowriver.wav",
+        "bytes": 1344044
+      },
+      "dongting": {
+        "file": "audio/amb_dongting.wav",
+        "bytes": 1344044
+      }
+    },
+    "sfx": {
+      "windline_loop": {
+        "file": "audio/sfx_windline_loop.wav",
+        "bytes": 384044
+      },
+      "waterslice_loop": {
+        "file": "audio/sfx_waterslice_loop.wav",
+        "bytes": 384044
+      },
+      "big_splash": {
+        "file": "audio/sfx_big_splash.wav",
+        "bytes": 81644
+      },
+      "rod_creak": {
+        "file": "audio/sfx_rod_creak.wav",
+        "bytes": 32684
+      },
+      "reel_click": {
+        "file": "audio/sfx_reel_click.wav",
+        "bytes": 5324
+      },
+      "cast_swish": {
+        "file": "audio/sfx_cast_swish.wav",
+        "bytes": 30764
+      },
+      "float_plop": {
+        "file": "audio/sfx_float_plop.wav",
+        "bytes": 23084
+      },
+      "oar_stroke": {
+        "file": "audio/sfx_oar_stroke.wav",
+        "bytes": 42284
+      },
+      "line_snap": {
+        "file": "audio/sfx_line_snap.wav",
+        "bytes": 26924
+      },
+      "catch_chime": {
+        "file": "audio/sfx_catch_chime.wav",
+        "bytes": 158444
+      }
+    }
+  },
+  "totals": {
+    "files": 155,
+    "bytes": 18282266,
+    "megabytes": 17.44,
+    "fishReady": 104,
+    "fishTotal": 104
+  }
+}

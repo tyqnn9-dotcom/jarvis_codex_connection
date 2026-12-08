@@ -24,7 +24,7 @@ def swift_frontend():
     installed = shutil.which("swift-frontend")
     if installed:
         return Path(installed)
-    candidates = sorted((Path(os.environ.get("JARVIS_DUO_TOOLCHAIN") or ROOT / "toolchain") / "swift").glob(
+    candidates = sorted((ROOT / "toolchain" / "swift").glob(
         "LocalApp/Programs/Swift/Toolchains/*/usr/bin/swift-frontend.exe"
     ))
     if not candidates:
@@ -65,7 +65,7 @@ def swift_link_args(sdk):
 
 
 def sign_group(executable, identifier):
-    checkout = HERE / "macho_sign.py"
+    checkout = ROOT.parent / "NX2Apple" / "app" / "NX2Apple" / "_internal" / "nspb_qt" / "win" / "macho_sign.py"
     path = Path(os.environ.get("JARVIS_DUO_MACHO_SIGN", checkout))
     if not path.is_file():
         raise SystemExit("Mach-O signer not found, set JARVIS_DUO_MACHO_SIGN")
@@ -124,7 +124,7 @@ def prepare_widget(app, build, clang, sdk, env, host_info):
     mark_extension_safe(executable)
     sign_group(executable, bundle_id)
     fonts = ROOT / "toolchain" / "widget-fonts"
-    fonts.mkdir(parents=True, exist_ok=True)
+    fonts.mkdir(exist_ok=True)
     for size in (8, 12):
         source = HERE.parent / "www" / "fonts" / f"fp{size}.woff2"
         sha = hashlib.sha256(source.read_bytes()).hexdigest()[:16]

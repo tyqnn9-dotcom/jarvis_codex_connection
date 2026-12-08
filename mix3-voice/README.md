@@ -42,6 +42,6 @@
 
 ## 定时巡检
 
-Codex 自动化「贾维斯 Wi-Fi 监听巡检」每 30 分钟运行一次 watchdog.py。它检查指定 MIX 3 的无线 ADB、麦克风监听和桌面 Codex 会话，不会发测试语音指令。找不到指定手机时会停止巡检；连接可达但恢复失败时，最多尝试三次，然后停止。
+MIX 3 监听遇到连接中断会每 10 秒查找经过身份核对的无线 ADB 或 USB。Windows 任务「Jarvis MIX 3 listener recovery」每分钟检查一次，在监听进程退出后以无窗口方式启动它。完整健康检查运行 watchdog.py，检查手机、麦克风和桌面 Codex 会话；单次最多恢复三轮，下次检查仍会继续。恢复日志位于 runtime/mix3-supervised.log。
 
 恢复时，若巡检已暂停，先双击 Start-MIX3-Voice.cmd 人工启动监听，再在 Codex 自动化中重新启用巡检。人工启动会清除本地停止标记。

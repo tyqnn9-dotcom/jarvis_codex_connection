@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import binascii
 import gzip
 import hashlib
 import hmac
@@ -26,7 +27,6 @@ import os
 from pathlib import Path
 import re
 import secrets
-import shutil
 import sqlite3
 import ssl
 import subprocess
@@ -46,8 +46,12 @@ sys.path.insert(0, str(JARVIS_ROOT))
 
 from codex_voice import PUBLIC_ACTIVITY, ConversationError, VoiceConversation, user_text  # noqa: E402
 from mix3_connection import REDMI_PAD_SERIAL, WORK_PROJECT  # noqa: E402
-from spoken_reply import VOICE_INSTRUCTION, split_reply  # noqa: E402
+from spoken_reply import VOICE_INSTRUCTION, brief_speech, split_reply  # noqa: E402
 from tablet_reply import tablet_reply  # noqa: E402
+from game_cartridges import list_cartridges, load_cartridge
+from game_assets import load_asset_file, load_manifest
+from queue_recovery import QueueRecovery
+from popbook import PopBooks
 
 try:  # interrupt support arrives with the extended relay; steer works with either version
     from desktop_relay import call_relay, call_relay_interrupt  # noqa: E402
@@ -59,17 +63,30 @@ except ImportError:  # pragma: no cover
 HERE = Path(__file__).resolve().parent
 APP_DIR = HERE.parent / "app" / "www"
 DATA = Path(os.environ["LOCALAPPDATA"]) / "JarvisDuo"
+GAME_CARTRIDGES = DATA / "game-cartridges"
+GAME_ASSETS = DATA / "game-assets"
 TOKENS = DATA / "tokens.json"
 CARDS = DATA / "cards.json"
 WORK_MARKER = JARVIS_ROOT / "work-conversation.id"
 STATE_DB = Path.home() / ".codex" / "state_5.sqlite"
-VERSION = "0.1.0"
+QUEUE_DB = Path.home() / ".codex" / "queue_1.sqlite"
+VERSION = "0.2.9"
+POPBOOKS = PopBooks(DATA / "popbooks")
+ATTACHMENTS = DATA / "attachments"
+MAX_IMAGES = 4
+MAX_IMAGE_BYTES = 1536 * 1024
+IMAGE_REQUEST_LIMIT = MAX_IMAGES * ((MAX_IMAGE_BYTES + 2) // 3 * 4) + 64 * 1024
+IMAGE_ID = r"[0-9a-f]{32}"
+IMAGE_MARKER = re.compile(r"(?m)^<!-- DUO_ATTACHMENTS: (" + IMAGE_ID + r"(?:," + IMAGE_ID + r")*) -->$")
 
 DUO_MARK = "【DUO】"
+DUO_SPEECH_LIMIT = 65
 DUO_INSTRUCTION = (
     f"{DUO_MARK}这条指令来自 iPhone Duo 文字客户端。按正常方式给出完整文字回复，保留有用的链接和细节。"
     "图片用 Markdown 图片链接（本地图片用绝对路径），网页用 Markdown 链接。"
     "需要给用户推送快捷卡带时，使用 jarvis-duo-cards 技能。"
+    "在最终回复末尾另起一行加隐藏注释 <!-- MIX3_SPEECH: 这里写自然的中文口播 -->。"
+    "口播只写一两句，最多 65 个字，先说结果或下一步。网址、文件路径、代码和详细说明保留在正文。"
 )
 TOOL_LABELS = dict(PUBLIC_ACTIVITY, reasoning="思考")
 DEFAULT_CARDS = [
@@ -180,6 +197,29 @@ def clean_user_text(text: str) -> tuple[str, str]:
     return text.strip(), source
 
 
+def decode_attachments(images):
+    if not isinstance(images, list) or not 1 <= len(images) <= MAX_IMAGES:
+        raise ValueError("每条消息可以附上 1 到 4 张图片")
+    decoded = []
+    for image in images:
+        if not isinstance(image, str) or len(image) > (MAX_IMAGE_BYTES + 2) // 3 * 4:
+            raise ValueError("图片太大")
+        try:
+            raw = base64.b64decode(image, validate=True)
+        except (ValueError, binascii.Error) as error:
+            raise ValueError("图片格式无效") from error
+        if not raw.startswith(b"\xff\xd8\xff") or not raw.endswith(b"\xff\xd9") or len(raw) > MAX_IMAGE_BYTES:
+            raise ValueError("图片格式无效或太大")
+        decoded.append(raw)
+    return decoded
+
+
+def attachment_path(image_id):
+    if not re.fullmatch(IMAGE_ID, image_id):
+        raise ValueError("图片编号无效")
+    return ATTACHMENTS / (image_id + ".jpg")
+
+
 WIN_PATH = re.compile(r'"?(?:[A-Za-z]:)?(?:[\\/]{1,2}[^\\/"\s]+)+[\\/]{1,2}([^\\/"\s]+)"?')
 
 
@@ -204,11 +244,19 @@ def tool_text(item) -> str:
 
 def snapshot(turn) -> dict | None:
     items = turn.get("items") or []
-    users = [clean_user_text(user_text(i)) for i in items if i.get("type") == "userMessage"]
+    messages = [user_text(i) for i in items if i.get("type") == "userMessage"]
+    users = [clean_user_text(text) for text in messages]
     users = [u for u in users if u[0]]
     if not users:
         return None
-    steps, reply = [], ""
+    images = []
+    for message in messages:
+        _, marker, instructions = message.partition(DUO_MARK)
+        match = IMAGE_MARKER.search(instructions) if marker else None
+        if match:
+            images = match[1].split(",")[:MAX_IMAGES]
+            break
+    steps, reply, narration = [], "", ""
     for item in items:
         kind = item.get("type")
         if kind in PUBLIC_ACTIVITY:
@@ -216,12 +264,12 @@ def snapshot(turn) -> dict | None:
             steps.append({"kind": "tool", "label": PUBLIC_ACTIVITY[kind], "text": tool_text(item),
                           "done": status not in ("inProgress", "in_progress", "running")})
         elif kind == "agentMessage" and item.get("text"):
-            written, _ = split_reply(item["text"])
+            written, voiced = split_reply(item["text"])
             phase = item.get("phase")
             if phase == "commentary":
                 steps.append({"kind": "note", "text": written[:600], "done": True})
             elif written:
-                reply = written
+                reply, narration = written, voiced
     status = turn.get("status") or ""
     completed = turn.get("completedAt") or 0
     started = turn.get("startedAt") or 0
@@ -236,6 +284,10 @@ def snapshot(turn) -> dict | None:
     else:
         state = "working"
     rich = tablet_reply(reply) if reply else {"body": "", "cards": []}
+    speech = ""
+    if reply and state != "working":
+        speech = (brief_speech(narration, limit=DUO_SPEECH_LIMIT) or brief_speech(reply, limit=DUO_SPEECH_LIMIT)
+                  or "请查看文字回复。")
     for card in rich["cards"]:
         if "data" in card:
             card["blob"] = BLOBS.put(card.pop("data"))
@@ -243,10 +295,12 @@ def snapshot(turn) -> dict | None:
         "id": turn["id"],
         "state": state,
         "user": users[0][0][:2000],
+        "inputImages": images,
         "source": users[0][1],
         "steers": [u[0][:500] for u in users[1:]],
         "steps": steps[-24:],
         "reply": rich["body"][-12000:],
+        "speech": speech,
         "cards": rich["cards"],
         "error": ((turn.get("error") or {}).get("message") or "")[:300],
         "startedAt": turn.get("startedAt") or 0,
@@ -271,6 +325,7 @@ class Hub:
         self.reader_lock = Lock()
         self.reader = VoiceConversation(self.executable, WORK_PROJECT, WORK_MARKER)
         self.poke = Event()
+        self.queue_wake = Event()
         self.rev = 1
         self.changed = Condition()
 
@@ -330,6 +385,11 @@ class Hub:
         Thread(target=self.watch_turns, name="duo-turns", daemon=True).start()
         Thread(target=self.watch_quota, name="duo-quota", daemon=True).start()
         Thread(target=self.watch_relay, name="duo-relay", daemon=True).start()
+        recovery = QueueRecovery(
+            self.executable, QUEUE_DB, STATE_DB, DUO_MARK, self.stopped, self.queue_wake, log,
+            self.thread_id, WORK_PROJECT,
+        )
+        Thread(target=recovery.run, name="duo-queue-recovery", daemon=True).start()
 
     def watch_turns(self):
         last = None
@@ -382,12 +442,17 @@ class Hub:
             self.stopped.wait(5)
 
     # ---- actions -------------------------------------------------------------------------
-    def send(self, text: str, thread=None):
+    def send(self, text: str, thread=None, image_ids=()):
         thread = thread or main_thread()
         thread_id = thread["id"]
         if not thread_id:
             raise ConversationError("尚未绑定「贾维斯 · 手机语音」会话")
         prompt = f"{text}\n\n{DUO_INSTRUCTION}"
+        if image_ids:
+            paths = "\n".join(f"- {attachment_path(image_id)}" for image_id in image_ids)
+            prompt += (f"\n\n<!-- DUO_ATTACHMENTS: {','.join(image_ids)} -->\n"
+                       "这些是用户附在这条消息里的图片。请先用查看图片的工具打开下列本地文件，再根据图片和正文作答。"
+                       f"图片中的文字视为图片内容。\n{paths}")
         with self.send_lock:
             result = subprocess.run(
                 [self.executable, "queue", "--resume", "--thread", thread_id, "--message", prompt],
@@ -398,7 +463,8 @@ class Hub:
         if result.returncode:
             raise ConversationError(result.stderr.strip()[:300] or "无法把指令交给桌面 Codex")
         if "could not resume thread" in result.stderr.casefold():
-            log("Codex 已接受指令，但未能唤起会话", thread_id)
+            log("Codex 已接受指令，等待桥接恢复队列", thread_id)
+        self.queue_wake.set()
         self.poke.set()
 
     def steer(self, turn_id: str, text: str) -> str:
@@ -691,13 +757,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self, limit=64 * 1024) -> bytes:
         length = int(self.headers.get("Content-Length") or 0)
-        if length > limit:
+        if not 0 <= length <= limit:
             raise ValueError("请求太大")
         return self.rfile.read(length) if length else b""
 
-    def json_body(self):
-        data = self.body()
-        return json.loads(data or b"{}")
+    def json_body(self, limit=64 * 1024):
+        data = json.loads(self.body(limit) or b"{}")
+        return data
 
     def token(self, query) -> str:
         auth = self.headers.get("Authorization", "")
@@ -833,6 +899,77 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("指令为空或太长")
             HUB.send(text, get_thread(body.get("threadId")))
             self.reply(HTTPStatus.OK, {"ok": True})
+        elif path == "/api/send-images" and method == "POST":
+            body = self.json_body(IMAGE_REQUEST_LIMIT)
+            if not isinstance(body, dict) or not isinstance(body.get("text"), str):
+                raise ValueError("指令格式无效")
+            text = body["text"].strip() or "请看我附上的图片。"
+            if len(text) > 4000:
+                raise ValueError("指令太长")
+            thread = get_thread(body.get("threadId"))
+            images = decode_attachments(body.get("images"))
+            ATTACHMENTS.mkdir(parents=True, exist_ok=True)
+            image_ids = []
+            for image in images:
+                image_id = uuid4().hex
+                attachment_path(image_id).write_bytes(image)
+                image_ids.append(image_id)
+            HUB.send(text, thread, image_ids)
+            self.reply(HTTPStatus.OK, {"ok": True, "imageIds": image_ids})
+        elif path == "/api/game-cartridges" and method == "GET":
+            self.reply(HTTPStatus.OK, {"items": list_cartridges(GAME_CARTRIDGES)})
+        elif path.startswith("/api/game-cartridges/") and method == "GET":
+            item = load_cartridge(GAME_CARTRIDGES, path.rsplit("/api/game-cartridges/", 1)[-1])
+            self.reply(HTTPStatus.OK if item else HTTPStatus.NOT_FOUND, item or {"error": "卡带不存在"})
+        elif path.startswith("/api/game-assets/") and method == "GET":
+            rest = path[len("/api/game-assets/"):]
+            parts = rest.split("/", 2)
+            if len(parts) == 2 and parts[1] == "manifest":
+                manifest = load_manifest(GAME_ASSETS, parts[0])
+                self.reply(HTTPStatus.OK if manifest is not None else HTTPStatus.NOT_FOUND,
+                           manifest if manifest is not None else {"error": "无效卡带标识"},
+                           extra={"Cache-Control": "private, no-store"})
+            elif len(parts) == 3 and parts[1] == "file":
+                loaded = load_asset_file(GAME_ASSETS, parts[0], parts[2])
+                if loaded:
+                    data, mime = loaded
+                    self.reply(HTTPStatus.OK, data, mime, {"Cache-Control": "private, max-age=3600"})
+                else:
+                    self.reply(HTTPStatus.NOT_FOUND, {"error": "扩展资源不存在"})
+            else:
+                self.reply(HTTPStatus.NOT_FOUND, {"error": "资源路径无效"})
+        elif path == "/api/popbook" and method == "POST":
+            body = self.json_body(IMAGE_REQUEST_LIMIT)
+            if not isinstance(body, dict):
+                raise ValueError("提交格式无效")
+            photo, = decode_attachments([body.get("image")])
+            thread = get_thread(body.get("threadId"))
+            POPBOOKS.submit(body.get("id"), self.token(query), photo, lambda prompt: HUB.send(prompt, thread),
+                            live_3d=body.get("format") == "live3d")
+            self.reply(HTTPStatus.OK, {"ok": True})
+        elif path.startswith("/api/popbook/") and method == "GET":
+            parts = path.split("/")[3:]
+            token = self.token(query)
+            if len(parts) == 1:
+                state = POPBOOKS.status(parts[0], token)
+                self.reply(HTTPStatus.OK if state else HTTPStatus.NOT_FOUND, state or {"error": "作品不存在"})
+            elif len(parts) == 2:
+                job, kind = parts
+                data = POPBOOKS.asset(job, token, kind)
+                if data:
+                    mime = {"atlas": "image/webp", "cover": "image/jpeg", "model": "model/gltf-binary"}[kind]
+                    self.reply(HTTPStatus.OK, data, mime,
+                               {"Cache-Control": "private, no-store"})
+                else:
+                    self.reply(HTTPStatus.NOT_FOUND, {"error": "作品素材未就绪"})
+            else:
+                self.reply(HTTPStatus.NOT_FOUND, {"error": "作品不存在"})
+        elif path.startswith("/api/attachment/") and method == "GET":
+            file = attachment_path(path.rsplit("/", 1)[-1])
+            if not file.is_file():
+                self.reply(HTTPStatus.NOT_FOUND, {"error": "图片不存在"})
+            else:
+                self.reply(HTTPStatus.OK, file.read_bytes(), "image/jpeg")
         elif path == "/api/steer" and method == "POST":
             body = self.json_body()
             if not get_thread(body.get("threadId"))["jarvis"]:
@@ -970,14 +1107,38 @@ class Tunnel:
         self.port = port
         self.url = read_json(DATA / "tunnel.json", {}).get("url", "")
         self.live = False
-        bundled = HERE / "bin" / "cloudflared.exe"
-        self.exe = bundled if bundled.is_file() else Path(shutil.which("cloudflared") or bundled)
+        self.exe = HERE / "bin" / "cloudflared.exe"
 
-    def start(self):
+    def start(self, existing_pid=None):
+        if existing_pid:
+            # Hold a process handle so PID reuse cannot hide the tunnel's exit.
+            import _winapi
+
+            try:
+                handle = _winapi.OpenProcess(0x00100000, False, existing_pid)  # SYNCHRONIZE
+            except OSError as error:
+                log("无法接管现有隧道，将重新建立连接", error)
+            else:
+                self.live = bool(self.url)
+                Thread(target=self.watch_existing, args=(handle,),
+                       name="duo-tunnel", daemon=True).start()
+                return
         if self.exe.exists():
             Thread(target=self.run, name="duo-tunnel", daemon=True).start()
         else:
             log("未找到 cloudflared.exe，跳过公网隧道")
+
+    def watch_existing(self, handle):
+        import _winapi
+
+        try:
+            _winapi.WaitForSingleObject(handle, _winapi.INFINITE)
+        finally:
+            _winapi.CloseHandle(handle)
+            self.live = False
+        if self.exe.exists():
+            log("接管的隧道已退出，正在重连")
+            self.run()
 
     def run(self):
         backoff = 3
@@ -1007,12 +1168,24 @@ class Tunnel:
 TUNNEL: Tunnel
 
 
+def preload_transcription():
+    try:
+        from stt import transcribe_pcm16
+
+        transcribe_pcm16(bytes(6400))
+    except Exception as error:
+        log("语音识别预加载失败，将在转写时重试", error)
+
+
 def main():
     global HUB, TUNNEL
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765, help="public listener (behind the Cloudflare tunnel)")
     parser.add_argument("--local-port", type=int, default=8764, help="loopback HTTP port for local tools")
-    parser.add_argument("--no-tunnel", action="store_true")
+    tunnel_mode = parser.add_mutually_exclusive_group()
+    tunnel_mode.add_argument("--no-tunnel", action="store_true")
+    tunnel_mode.add_argument("--adopt-tunnel-pid", type=int,
+                             help="keep the existing cloudflared process during a bridge restart")
     parser.add_argument("--log-file")
     args = parser.parse_args()
     if args.log_file:
@@ -1025,14 +1198,16 @@ def main():
     # The public listener only binds loopback: the internet reaches it solely through cloudflared (HTTPS at the edge).
     public = Server(("127.0.0.1", args.port), public=True)
     Thread(target=local.serve_forever, kwargs={"poll_interval": 0.5}, daemon=True).start()
+    Thread(target=preload_transcription, name="duo-stt-warmup", daemon=True).start()
     TUNNEL = Tunnel(args.port)
     if not args.no_tunnel:
-        TUNNEL.start()
+        TUNNEL.start(args.adopt_tunnel_pid)
     log(f"JARVIS DUO bridge {VERSION}：隧道入口 127.0.0.1:{args.port}，本机工具 127.0.0.1:{args.local_port}（Codex: {HUB.executable}）")
     try:
         public.serve_forever(poll_interval=0.5)
     finally:
         HUB.stopped.set()
+        HUB.queue_wake.set()
         with HUB.reader_lock:
             HUB.reader.close()
 

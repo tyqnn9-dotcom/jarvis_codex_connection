@@ -1,0 +1,21 @@
+{
+  "game": "quiet-lake",
+  "version": 1,
+  "maps": [],
+  "species": [],
+  "audio": {},
+  "files": {
+    "paint17/cliffs.png": {
+      "sha256": "251cb296560b37f5aa0c7746a405f17c7b22453c970bddca97fe6ca509f223ad",
+      "bytes": 3344314
+    },
+    "paint17/forest.png": {
+      "sha256": "5fbd5b7f41702e0513221c185e43f25172f8316e0fd7cc496359379d81b31e76",
+      "bytes": 3565935
+    },
+    "paint17/valley.png": {
+      "sha256": "8e0bdab6bed0423f4bcfdc4eef0a6fff673bab3abb8e33f05760a89d14a013c3",
+      "bytes": 3105368
+    }
+  }
+}

@@ -26,6 +26,7 @@
     thread: null, threadReady: false,
     turns: [], quota: {}, relay: false, error: '', cards: [], party: [], threads: [],
     link: 'off', pending: [], layout: '', geometry: null, halfOpen: false, forceArcade: !!cfg.arcade,
+    canExpandStage: false, stageExpanded: false,
     tab: 'chat', expanded: new Set(), deckOpen: false, zh: true, sym: false, py: '', candPage: 0,
     composer: '', target: null, rec: null, stopArm: 0, seenCards: new Set(cfg.seenCards || []),
   };
@@ -40,6 +41,9 @@
   };
   S.target = composerTarget;
   const threadDrafts = new Map();
+  const draftImages = new Map();
+  const currentImages = () => draftImages.get(S.selectedThread) || [];
+  const MAX_IMAGES = 4;
   const threadQuery = () => S.selectedThread ? 'threadId=' + encodeURIComponent(S.selectedThread) : '';
 
   function switchThread(id) {
@@ -72,7 +76,7 @@
     if (S.token) headers.Authorization = 'Bearer ' + S.token;
     let body = opts.body;
     if (opts.json !== undefined) { body = JSON.stringify(opts.json); headers['Content-Type'] = 'application/json'; }
-    const res = await fetch(S.base + path, { method: opts.method || (body ? 'POST' : 'GET'), headers, body, redirect: 'error' });
+    const res = await fetch(S.base + path, { method: opts.method || (body ? 'POST' : 'GET'), headers, body, redirect: 'error', signal: opts.signal });
     let data = null;
     try { data = await res.json(); } catch { /* empty */ }
     if (res.status === 401 && data?.error === '需要重新配对' && !path.startsWith('/api/pair')) { openSetup(data.error); throw new Error('unauthorized'); }
@@ -158,19 +162,49 @@
   }
   let replyHistoryLoaded = false;
   const heardReplies = new Set();
+  const speechLimit = 65;
+  function shortReplySpeech(reply) {
+    const text = reply
+      .replace(/^\s*(```|~~~)[^\n]*\n[\s\S]*?(?:^\1[^\n]*(?:\n|$)|(?![\s\S]))/gm, '')
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+      .replace(/^ {0,3}\[[^\]\n]+\]:[^\n]*/gm, '')
+      .replace(/!\[[^\]\n]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]\n]+)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]\n]+)\]\[[^\]\n]*\]/g, '$1')
+      .replace(/(?:[a-z][a-z\d+.-]*:\/\/|mailto:|www\.)[^\s<>。，、；：！？【】（）]+/gi, '')
+      .replace(/\b(?:[\w-]+\.)+(?:com|net|org|dev|cn|io|app|ai)\b(?:[/?#][^\s。，、；：！？]*)?/gi, '')
+      .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b(?::\d{1,5})?(?:[/?#][^\s。，、；：！？]*)?/g, '')
+      .replace(/(?:[a-z]:[\\/]|\/(?:Users|home|mnt|tmp|workspace)\/)[^\s<>。，、；：！？【】（）]+/gi, '')
+      .replace(/^\s*(?:[#>*+-]+\s+|\d+[.)]\s+)/gm, '')
+      .replace(/[`*_~#|\[\]<>]/g, '');
+    const phrases = text.match(/[^。！？!?；;\n]+[。！？!?；;]?/g) || [];
+    let speech = '';
+    for (const phrase of phrases) {
+      const part = phrase.trim().replace(/^[，、：:.]+|[，、：:.]+$/g, '');
+      if (!/[\p{L}\p{N}]/u.test(part)) continue;
+      const punctuated = /[。！？!?；;]$/.test(part) ? part : part + '。';
+      const available = speechLimit - Array.from(speech).length;
+      if (Array.from(punctuated).length > available) {
+        if (!speech) {
+          const head = Array.from(part).slice(0, available - 1).join('');
+          const breakAt = Math.max(head.lastIndexOf('，'), head.lastIndexOf('、'), head.lastIndexOf(' '));
+          speech = (breakAt >= head.length / 2 ? head.slice(0, breakAt) : head).trimEnd() + '。';
+        }
+        break;
+      }
+      const first = !speech;
+      speech += punctuated;
+      if (!first) break;
+    }
+    return speech || '请查看文字回复。';
+  }
   function speakNewReplies(turns) {
     for (const turn of [...turns].reverse()) {
       if (turn.state === 'working' || !turn.reply || heardReplies.has(turn.id)) continue;
       heardReplies.add(turn.id);
       if (!replyHistoryLoaded || !S.sound || document.hidden) continue;
-      const text = turn.reply
-        .replace(/\`\`\`[\s\S]*?\`\`\`/g, '')
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-        .replace(/https?:\/\/\S+/g, '')
-        .replace(/^[#>*-]+\s*/gm, '')
-        .replace(/[\`*]/g, '').replace(/\s+/g, ' ').trim();
-      if (text) Native.post({ cmd: 'speak', text });
+      const text = shortReplySpeech(turn.speech || turn.reply);
+      Native.post({ cmd: 'speak', text });
     }
     replyHistoryLoaded = true;
   }
@@ -184,9 +218,20 @@
     S.threadReady = true;
     S.thread = st.thread || S.thread;
     S.turns = st.turns || []; S.quota = st.quota || {}; S.relay = !!st.relay; S.error = st.error || '';
+    publishDockQuota();
     S.cards = st.cards || []; S.party = st.party || [];
     S.cards.forEach(c => { if (c.source !== 'jarvis') S.seenCards.add(c.id); });
     speakNewReplies(S.turns); reconcilePending(); renderAll(); toastNewCards();
+  }
+  let dockQuotaKey = '';
+  function publishDockQuota() {
+    const window = [S.quota.primary, S.quota.secondary].find(quota => Number.isFinite(quota?.remaining));
+    const data = { percent: window ? Math.max(0, Math.min(100, Math.round(window.remaining))) : null,
+      window: window?.label || '' };
+    const key = JSON.stringify(data);
+    if (key === dockQuotaKey) return;
+    dockQuotaKey = key;
+    Native.post({ cmd: 'toolbarQuota', ...data });
   }
   function toastNewCards() {
     const fresh = S.cards.filter(c => c.source === 'jarvis' && !S.seenCards.has(c.id));
@@ -240,7 +285,9 @@
       .catch(() => { if (widgetConnection === connection) widgetConnection = null; });
   }
   function reconcilePending() {
-    S.pending = S.pending.filter(p => !S.turns.some(t => t.user.trim() === p.text.trim() && (t.startedAt || now()) >= p.at - 120));
+    S.pending = S.pending.filter(p => !S.turns.some(t => t.user.trim() === p.text.trim() &&
+      (t.startedAt || now()) >= p.at - 120 && (!p.images?.length ||
+        (p.imageIds && p.imageIds.join(',') === (t.inputImages || []).join(',')))));
   }
   function ago(ts) {
     if (!ts) return '';
@@ -325,25 +372,169 @@
   }
 
   /* ------------------------------------------------------------------ layout */
-  let layoutKey = '';
+  function createDuoDisplayTracker() {
+    let role = null, posture = 'unknown', angle = null, closing = false;
+    let actual = null, cover = null, inside = null, pending = null, innerPosture = 'unknown';
+    const dimensions = (w, h) => [Math.min(w,h), Math.max(w,h)];
+    const same = (a, b, tolerance = .065) => !!a && !!b && a.every((size, i) =>
+      Math.abs(size - b[i]) <= Math.max(3,b[i] * tolerance));
+    const area = size => size[0] * size[1];
+    function classify(size) {
+      if (same(size,cover)) return 'cover';
+      if (same(size,inside)) return 'inner';
+      if (cover && area(size) > area(cover) * 1.16 && size[0] >= cover[0] * .9) return 'inner';
+      if (inside && area(size) < area(inside) * .86) return 'cover';
+      return null;
+    }
+    function setRole(next) {
+      if (!next || next === role) return false;
+      role = next;
+      if (next === 'cover') posture = 'closed';
+      else if (posture === 'closed') posture = 'unknown';
+      return true;
+    }
+    function remember(size, next) {
+      if (next === 'cover') cover = size;
+      else if (next === 'inner') inside = size;
+    }
+    return {
+      get role() { return role; },
+      get posture() { return posture; },
+      confirmCover() {
+        if (actual) remember(actual,'cover');
+        if (angle === null) angle = 0;
+        setRole('cover');
+      },
+      transition(width, height) {
+        if (width <= 0 || height <= 0) return false;
+        const size = dimensions(width,height);
+        if (same(size,actual,.006)) return false;
+        const next = classify(size);
+        if (!next) return false;
+        pending = { size, role: next, origin: actual };
+        return setRole(next);
+      },
+      viewport(width, height, geometry, restoring = false) {
+        const size = dimensions(width,height);
+        const changed = !same(size,actual,.035);
+        if (changed) actual = size;
+        if (restoring) {
+          pending = null;
+          closing = false;
+          const native = geometry.posture;
+          const knownInner = same(size,inside) && !same(size,cover);
+          const knownCover = !!inside && same(size,cover) && !same(size,inside);
+          if (native === 'half' || native === 'flat' || geometry.division?.active === false) {
+            if (knownCover && !geometry.division) setRole('cover');
+            else {
+              setRole('inner');
+              posture = native === 'half' ? 'half' : 'flat';
+              innerPosture = posture;
+              remember(size,'inner');
+              if (same(size,cover)) cover = null;
+            }
+          } else if (knownInner || (native === 'unknown' && geometry.division?.active)) {
+            setRole('inner');
+            posture = geometry.division?.active ? 'half' : innerPosture;
+          } else if (knownCover || native === 'closed') setRole('cover');
+          else setRole(classify(size));
+          angle = posture === 'flat' ? 1 : posture === 'closed' ? 0 : null;
+          return role;
+        }
+        if (pending) {
+          if (!same(size,pending.size,.035) &&
+              (same(size,pending.origin,.035) || classify(size) !== pending.role)) return role;
+          actual = size;
+          remember(size,pending.role);
+          pending = null;
+          return role;
+        }
+        const matched = classify(size);
+        const native = geometry?.posture;
+        const reported = native === 'closed' ? 'cover' :
+          native === 'half' || native === 'flat' || geometry?.division ? 'inner' : null;
+        // A duplicate layout can carry the old hinge status while WebKit swaps displays.
+        const next = changed ? matched ?? reported : role ?? matched ?? reported;
+        if (next && (changed || !role)) {
+          setRole(next);
+          if (matched || next === reported) remember(size,next);
+        } else if (next === 'cover' && !cover && reported === 'cover' && matched !== 'inner') {
+          remember(size,next);
+        } else if (next === 'inner' && !inside && geometry?.division && matched !== 'cover') {
+          remember(size,next);
+        }
+        if (posture === 'unknown' && next === reported && native === 'flat') posture = native;
+        if (posture === 'unknown' && next === reported && native === 'half') posture = native;
+        if (role === 'inner' && posture !== 'unknown') innerPosture = posture;
+        return role;
+      },
+      hinge(state) {
+        const prior = posture;
+        if (state.posture === 'closed') {
+          closing = false;
+          angle = 0;
+          const changed = setRole('cover');
+          return changed || prior !== posture;
+        }
+        if (state.posture !== 'half' && state.posture !== 'flat') {
+          if (state.attached === false && closing && angle <= .56) return setRole('cover');
+          return false;
+        }
+        const next = Number.isFinite(state.ratio) ? state.ratio : null;
+        const rising = angle === 0 || (next !== null && angle !== null && next > angle + .003);
+        if (next !== null && angle !== null && Math.abs(next-angle) > .003) closing = next < angle;
+        angle = next ?? angle;
+        if (role === 'cover' && (pending?.role === 'cover' || (!rising && (closing || state.posture !== 'flat')))) return false;
+        const changed = setRole('inner');
+        posture = state.posture;
+        innerPosture = posture;
+        return changed || prior !== posture;
+      },
+    };
+  }
+
+  let layoutKey = '', layoutRedrawPending = false;
+  let displayRestorePending = false, restoreDisplayTimer = 0, resumeGamesAfterDisplay = false;
+  const display = createDuoDisplayTracker();
   function computeLayout() {
     const app = $('#app'), w = app.clientWidth, h = app.clientHeight;
     if (!w || !h) return;
     const geometry = S.geometry;
     // A WebKit resize and the UIKit layout callback can arrive in either order.
     const current = geometry && Math.abs(geometry.width - w) < 3 && Math.abs(geometry.height - h) < 3;
-    const division = current ? geometry.division : null;
-    const posture = current ? geometry.posture : 'unknown';
+    if (displayRestorePending && !current) return;
+    const restoring = displayRestorePending;
+    displayRestorePending = false;
+    if (restoring) clearTimeout(restoreDisplayTimer);
+    const role = display.viewport(w, h, current ? geometry : null, restoring);
+    const division = current && role !== 'cover' ? geometry.division : null;
+    const posture = role === 'cover' ? 'closed' : display.posture;
     const wide = w > h;
-    const inner = posture !== 'closed' && (posture === 'flat' || posture === 'half' || !!division ||
-      Math.max(w, h) / Math.min(w, h) < 1.65);
+    const inner = role === 'inner' || (role !== 'cover' && posture !== 'closed' && (posture === 'flat' || posture === 'half' || !!division ||
+      Math.max(w, h) / Math.min(w, h) < 1.65));
     const horizontal = division?.axis === 'horizontal' ? division : null;
     const vertical = division?.axis === 'vertical' ? division : null;
     const halfOpen = posture === 'half' || (posture === 'unknown' && division?.active);
     const manualArcade = posture === 'unknown' && S.forceArcade;
     const folded = (halfOpen && !!horizontal) || ((halfOpen || manualArcade) && inner && !wide && !vertical);
+    games.setPosture({
+      inner: !Native.has || role === 'inner',
+      posture: !Native.has ? (folded ? 'half' : 'flat') : (folded && posture === 'unknown' ? 'half' : posture),
+      halfFolded: folded,
+      axis: horizontal ? 'horizontal' : vertical ? 'vertical' : (folded ? 'horizontal' : null),
+      foldStart: (horizontal?.start ?? 0.49) * h,
+      foldEnd: (horizontal?.end ?? 0.51) * h,
+    });
+    if (resumeGamesAfterDisplay) {
+      resumeGamesAfterDisplay = false;
+      games.setActive(true);
+    }
     const split = wide || (halfOpen && !!vertical);
     const L = folded ? 'fold' : inner ? (split ? 'landscape' : 'portrait') : 'outer';
+    const canExpandStage = role === 'inner' && posture === 'flat' && wide;
+    const expansionChanged = S.canExpandStage !== canExpandStage;
+    S.canExpandStage = canExpandStage;
+    document.body.classList.toggle('stage-expanded', canExpandStage && S.stageExpanded);
     const key = JSON.stringify([w, h, L, halfOpen, horizontal, vertical, current ? geometry.insets : null]);
     if (key !== layoutKey) {
       release();
@@ -355,16 +546,19 @@
       if (current) root.setProperty('--' + name, `${geometry.insets[side]}px`);
       else root.removeProperty('--' + name);
     }
-    if (current && L === 'outer') {
+    if (current && (L === 'outer' || L === 'landscape')) {
       const right = (geometry.occlusions || []).reduce((inset, region) =>
         region.right >= w - geometry.insets.right - 12 && region.left > w / 2
           ? Math.max(inset, w - region.left) : inset, geometry.insets.right);
-      root.setProperty('--outer-safe-right', `${right}px`);
-    } else root.removeProperty('--outer-safe-right');
+      root.setProperty('--screen-safe-right', `${right}px`);
+    } else root.removeProperty('--screen-safe-right');
     root.setProperty('--fold-start', `${(horizontal?.start ?? 0.5) * h}px`);
     root.setProperty('--fold-end', `${(horizontal?.end ?? 0.5) * h}px`);
     root.setProperty('--split-start', `${(vertical?.start ?? 0.5) * w}px`);
     root.setProperty('--split-end', `${(vertical?.end ?? 0.5) * w}px`);
+    popbook.viewport(division);
+    if (restoring && posture === 'flat') popbook.hinge({ posture, ratio: 1 });
+    popbook.screen(role);
     document.body.classList.toggle('wide', split);
     S.halfOpen = !!halfOpen;
     if (L !== S.layout) {
@@ -373,18 +567,20 @@
       S.layout = L;
       if (L === 'landscape' && !['chat', 'quest', 'media'].includes(S.tab)) S.tab = 'chat';
       if (L === 'portrait' && S.tab === 'media') S.tab = 'chat';
-      renderAll();
-    }
-    layoutDeck();
-    renderDeckState();
+      if (popbook.active()) layoutRedrawPending = true;
+      else renderAll();
+    } else if (expansionChanged) renderTabs();
+    if (!popbook.active()) { layoutDeck(); renderDeckState(); }
   }
   function layoutDeck() {
     const app = $('#app'), deck = $('#deck'), wrap = $('#deckwrap'), root = document.documentElement.style;
     const body = document.body, h = app.clientHeight, fold = S.layout === 'fold';
     const setup = body.classList.contains('setup-on');
-    const side = !fold && (S.layout === 'landscape' || (setup && body.classList.contains('wide')));
+    const expanded = body.classList.contains('stage-expanded') && !setup;
+    const side = !fold && ((S.layout === 'landscape' && !expanded) || (setup && body.classList.contains('wide')));
     const coverWide = S.layout === 'outer' && body.classList.contains('wide') && !setup;
     body.classList.toggle('deck-side', side);
+    body.classList.toggle('deck-wide', coverWide || expanded);
     body.classList.toggle('deck-cover-wide', coverWide);
     const open = S.deckOpen || setup || S.halfOpen;
     body.classList.toggle('deck-open', open && !fold);
@@ -394,6 +590,16 @@
     const bottom = parseFloat(style.paddingBottom);
     const availableWidth = wrap.clientWidth - left - right;
     body.classList.toggle('deck-cover-compact', coverWide && availableWidth < 440);
+    if (expanded) {
+      const height = deck.offsetHeight;
+      const top = parseFloat(getComputedStyle($('#main')).paddingTop);
+      const reserve = overlayKind === 'edit' ? Math.min(160, h * 0.4) : 0;
+      const availableHeight = Math.min(h * 0.65, h - top - 90 - reserve) - bottom;
+      const scale = Math.max(0, Math.min(1, availableHeight / height));
+      deck.style.transform = scale === 1 ? '' : `scaleY(${scale})`;
+      root.setProperty('--deck-h', `${Math.ceil(height * scale + bottom)}px`);
+      return;
+    }
     if (coverWide) {
       const height = deck.offsetHeight;
       const top = parseFloat(getComputedStyle($('#main')).paddingTop);
@@ -447,9 +653,10 @@
     if (S.layout !== 'outer') return;
     const st = statusLine();
     $('#hero').className = st.mood === 'work' ? 'working' : '';
-    $('#hero').innerHTML = `<div class="float">${SP.robot(5, st.mood)}</div>
-      <div class="box bubble shadow"><div class="meta f8" style="color:var(--cyan)">${st.head}</div>
-      <div class="line">${esc(st.line)}${st.mood === 'work' ? ' <span class="blink">…</span>' : ''}</div><div class="meta">${esc(st.meta)}</div></div>`;
+    $('#hero').innerHTML = `<div class="float">${SP.robot(3, st.mood)}</div>
+      <div class="box bubble shadow"><div class="status-row"><div class="meta f8">${st.head}</div>
+      ${st.meta ? `<div class="meta" title="${esc(st.meta)}">${esc(st.meta)}</div>` : ''}</div>
+      <div class="line" title="${esc(st.line)}">${esc(st.line)}${st.mood === 'work' ? ' <span class="blink">…</span>' : ''}</div></div>`;
   }
   function slotsHtml(limit) {
     const all = S.threads.length ? S.threads : [{ id: '', title: '贾维斯 · 手机语音', jarvis: true }];
@@ -501,7 +708,18 @@
       : [['chat', '对话'], ['quest', '任务', n], ['party', '设备'], ['slots', '存档']];
     $('#tabs').innerHTML = tabs.map(([id, label, badge]) =>
       `<button class="tab ${S.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}">${label}${badge ? `<span class="n">${badge}</span>` : ''}</button>`).join('')
-      + `<span class="grow"></span>`;
+      + '<span class="grow"></span>' + (S.canExpandStage ?
+        `<button class="tab stage-size" data-act="stage-size" aria-controls="body" aria-pressed="${S.stageExpanded}">${S.stageExpanded ? '恢复双栏' : '展开右栏'}</button>` : '');
+  }
+
+  function toggleStageWidth(button) {
+    if (!S.canExpandStage) return;
+    const focused = document.activeElement === button;
+    S.stageExpanded = !S.stageExpanded;
+    document.body.classList.toggle('stage-expanded', S.stageExpanded);
+    renderTabs();
+    if (focused) $('#tabs [data-act="stage-size"]').focus({ preventScroll: true });
+    layoutDeck();
   }
   function questHtml(t, open) {
     const working = t.state === 'working';
@@ -526,7 +744,9 @@
   const SRC = { duo: ['DUO', 'var(--cyan)'], voice: ['VOICE', 'var(--green)'], desktop: ['PC', 'var(--mute)'] };
   function turnHtml(t) {
     const src = SRC[t.source] || SRC.desktop;
-    let h = `<div class="msg me"><div class="box shadow sel"><span class="tag src" style="--c:${src[1]}">${src[0]}</span>${esc(t.user)}</div></div>`;
+    const images = (t.inputImages || []).filter(id => /^[a-f0-9]{32}$/.test(id));
+    const previews = images.length ? `<div class="rcards">${images.map(id => `<button class="imgcard" data-act="preview-image" data-id="${id}" aria-label="查看附图"><img src="${esc(attachmentUrl(id))}" alt="附图" loading="lazy"></button>`).join('')}</div>` : '';
+    let h = `<div class="msg me"><div class="box shadow sel"><span class="tag src" style="--c:${src[1]}">${src[0]}</span>${esc(t.user)}${previews}</div></div>`;
     t.steers.forEach(s => { h += `<div class="msg me steer"><div class="box shadow sel"><span class="tag src" style="--c:var(--amber)">补充</span>${esc(s)}</div></div>`; });
     const open = S.expanded.has(t.id);
     h += questHtml(t, open);
@@ -543,7 +763,8 @@
   function scrollChatBottom() { const c = $('#chat'); c.scrollTop = c.scrollHeight; stick = true; }
   function renderChat(force) {
     const c = $('#chat');
-    const sigNow = JSON.stringify([S.tab, S.layout, S.turns, S.pending, [...S.expanded], S.party, S.tab === 'slots' ? S.threads : null, S.quota, S.error]);
+    const pendingState = S.pending.map(p => [p.id, p.state, p.imageIds]);
+    const sigNow = JSON.stringify([S.tab, S.layout, S.turns, pendingState, [...S.expanded], S.party, S.tab === 'slots' ? S.threads : null, S.quota, S.error]);
     if (!force && sigNow === chatSig) return;
     chatSig = sigNow;
     const nearBottom = stick || c.scrollHeight - c.scrollTop - c.clientHeight < 120;
@@ -554,7 +775,7 @@
         h = `<div class="empty">${SP.robot(6)}<div>${S.link === 'ok' ? '按 A 发送第一条指令' : 'INSERT COIN · 正在连接 HOME-PC'}</div></div>`;
       } else {
         h = '<div class="spacer"></div>' + turns.map(turnHtml).join('');
-        h += S.pending.map(p => `<div class="msg me pending"><div class="box shadow"><span class="tag src" style="--c:var(--cyan)">DUO · ${p.state === 'fail' ? '失败' : '排队中'}</span>${esc(p.text)}</div></div>`).join('');
+        h += S.pending.map(p => `<div class="msg me pending"><div class="box shadow"><span class="tag src" style="--c:var(--cyan)">DUO · ${p.state === 'fail' ? '失败' : '排队中'}</span>${esc(p.text)}${p.images?.length ? `<div class="pending-images">${p.images.map(image => `<img src="${esc(image.preview)}" alt="附图">`).join('')}</div>` : ''}</div></div>`).join('');
       }
     } else if (S.tab === 'quest') {
       const turns = S.turns.filter(t => t.steps.length || t.state === 'working').slice(0, 8);
@@ -587,11 +808,131 @@
     cartsSig = sigNow;
     $('#carts').innerHTML = list.map(cartHtml).join('') + (list.length < n ? `<button class="cart add" data-act="cart-new"><div class="label"><div class="t">+ 卡带</div></div></button>` : '');
   }
+  function draftImagesHtml(images) {
+    return images.map((image, i) => `<button class="draft-image" data-act="remove-image" data-index="${i}" aria-label="移除第 ${i + 1} 张图"><img src="${esc(image.preview)}" alt=""><span aria-hidden="true">×</span></button>`).join('');
+  }
+  function attachmentUrl(id) { return `${S.base}/api/attachment/${id}?t=${encodeURIComponent(S.token)}`; }
+  async function copyInput() {
+    if (!S.composer) return;
+    try {
+      if (Native.has) Native.post({ cmd: 'copyInput', text: S.composer });
+      else await navigator.clipboard.writeText(S.composer);
+      toast('已复制输入');
+    } catch { toast('复制失败'); }
+  }
+  const imagePicker = $('#image-picker');
+  let pickerThread = '', preparingImages = false;
+  let pasteId = 0, pendingPaste = null;
+  let photoId = 0, photoRequest = null;
+  const photoBlobs = images => images.map(data =>
+    new Blob([Uint8Array.from(atob(data), char => char.charCodeAt(0))], { type: 'image/jpeg' }));
+  function chooseNativePhotos(limit) {
+    if (photoRequest) return Promise.resolve({ files: [], failed: 0 });
+    return new Promise(resolve => {
+      photoRequest = { id: ++photoId, resolve };
+      Native.post({ cmd: 'pickPhotos', id: photoId, limit });
+    });
+  }
+  const acceptsPaste = () => S.target === composerTarget && !S.rec && !overlayKind && !document.body.classList.contains('setup-on');
+
+  function applyPaste(thread, text, files, hasImages = files.length > 0) {
+    if (thread !== S.selectedThread || !acceptsPaste()) return;
+    if (text) { flushPy(); insertText(text.replace(/\r\n?/g, '\n')); }
+    if (files.length) return addDraftImages(thread, files);
+    if (!text) toast(hasImages && currentImages().length >= MAX_IMAGES ? '每条消息最多 4 张图' : '剪贴板里没有可粘贴的文字或图片');
+  }
+  async function pasteInput() {
+    if (!acceptsPaste()) return;
+    const thread = S.selectedThread;
+    if (Native.has) {
+      pendingPaste = { id: ++pasteId, thread };
+      Native.post({ cmd: 'pasteInput', id: pasteId, limit: Math.max(0, MAX_IMAGES - currentImages().length) });
+      return;
+    }
+    try {
+      if (!navigator.clipboard?.read) return applyPaste(thread, await navigator.clipboard.readText(), []);
+      const entries = await navigator.clipboard.read();
+      const files = [];
+      const text = [];
+      for (const item of entries) {
+        const type = item.types.find(value => value.startsWith('image/'));
+        if (type && files.length < MAX_IMAGES) files.push(await item.getType(type));
+        if (item.types.includes('text/plain')) text.push(await (await item.getType('text/plain')).text());
+      }
+      return applyPaste(thread, text.join('\n'), files);
+    } catch { toast('无法读取剪贴板，可用系统粘贴快捷键试试'); }
+  }
+  async function pickImage() {
+    if (preparingImages) return;
+    const limit = MAX_IMAGES - currentImages().length;
+    if (limit <= 0) { toast('每条消息最多 4 张图'); return; }
+    if (Native.has) {
+      const thread = S.selectedThread;
+      const { files, failed } = await chooseNativePhotos(limit);
+      await addDraftImages(thread, files);
+      if (failed) toast(`有 ${failed} 张照片无法读取`);
+      return;
+    }
+    pickerThread = S.selectedThread;
+    imagePicker.click();
+  }
+  async function prepareImage(file) {
+    if (file.size > 25 * 1024 * 1024) throw new Error('原图超过 25 MB');
+    const url = URL.createObjectURL(file);
+    try {
+      const input = new Image();
+      input.src = url;
+      await input.decode();
+      const ratio = Math.min(1, 1600 / Math.max(input.naturalWidth, input.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(input.naturalWidth * ratio));
+      canvas.height = Math.max(1, Math.round(input.naturalHeight * ratio));
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(input, 0, 0, canvas.width, canvas.height);
+      const jpeg = canvas.toDataURL('image/jpeg', 0.82);
+      const [, data] = jpeg.split(',', 2);
+      if (!jpeg.startsWith('data:image/jpeg;base64,') || !data || data.length > 2097152) throw new Error('无法处理这张图片');
+      const thumb = document.createElement('canvas');
+      const scale = Math.min(1, 100 / Math.max(canvas.width, canvas.height));
+      thumb.width = Math.max(1, Math.round(canvas.width * scale));
+      thumb.height = Math.max(1, Math.round(canvas.height * scale));
+      thumb.getContext('2d').drawImage(canvas, 0, 0, thumb.width, thumb.height);
+      return { data, preview: thumb.toDataURL('image/jpeg', 0.7) };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function addDraftImages(thread, files) {
+    if (!files.length) return;
+    if (preparingImages) { toast('正在载入前一批图片'); return; }
+    preparingImages = true;
+    let added = 0, failed = 0;
+    try {
+      for (const file of files) {
+        if ((draftImages.get(thread) || []).length >= MAX_IMAGES) break;
+        try {
+          const image = await prepareImage(file);
+          const images = draftImages.get(thread) || [];
+          if (images.length >= MAX_IMAGES) break;
+          draftImages.set(thread, [...images, image]); added++;
+        } catch { failed++; }
+      }
+    } finally { preparingImages = false; }
+    if (thread === S.selectedThread) { renderInputbar(); renderDeckState(); }
+    if (failed) toast(`有 ${failed} 张图片无法读取`);
+    else if (added < files.length) toast('每条消息最多 4 张图');
+  }
+  imagePicker.addEventListener('change', () => {
+    const files = [...imagePicker.files];
+    imagePicker.value = '';
+    addDraftImages(pickerThread, files);
+  });
   function renderInputbar() {
-    const t = S.composer;
+    const t = S.composer, images = currentImages();
+    $('#draft-images').innerHTML = draftImagesHtml(images);
     $('#inputbar').innerHTML = `<span class="prompt">&gt;</span><button class="txt ${t ? 'on' : ''}" data-act="compose" style="text-align:left">${t ? esc(t) : (currentTurn() ? '补充或排队下一条…' : '说点什么…')}</button>
-      ${currentTurn() && !S.selectedThread ? `<button class="pbtn oct" data-act="steer" style="--c:var(--amber)" ${t && S.relay ? '' : 'disabled'}><span class="k">B</span>补充</button>` : ''}
-      <button class="pbtn oct" data-act="send" style="--c:var(--red);color:#fff" ${t ? '' : 'disabled'}><span class="k" style="color:var(--red)">A</span>发送</button>`;
+      <button class="input-tool oct" data-act="pick-image" aria-label="添加图片">${SP.icon('camera', 2)}</button>
+      ${currentTurn() && !S.selectedThread ? `<button class="pbtn oct" data-act="steer" style="--c:var(--amber)" ${t && S.relay && !images.length ? '' : 'disabled'}><span class="k">B</span>补充</button>` : ''}
+      <button class="pbtn oct" data-act="send" style="--c:var(--red);color:#fff" ${t || images.length ? '' : 'disabled'}><span class="k" style="color:var(--red)">A</span>发送</button>`;
     if (S.target === composerTarget) renderLCD();
   }
   function renderAll() {
@@ -615,6 +956,9 @@
     $('#deck').innerHTML = `
       <span class="screw" style="left:10px;top:18px"></span><span class="screw" style="right:10px;top:18px"></span>
       <div class="brand"><span class="nm">JARVIS ARCADE</span><span class="stripe"></span><span class="sub">DUO-01</span>
+        <button class="clear-key" id="copyInput" data-act="copy-input">复制</button>
+        <button class="clear-key" id="pasteInput" data-act="paste-input">粘贴</button>
+        <button class="clear-key" id="pickImage" data-act="pick-image">图片</button>
         <button class="clear-key" data-act="clear-input">清空</button>
         <button class="close" data-act="deck-close" id="deckClose">收起</button><span class="grill">${'<i></i>'.repeat(12)}</span></div>
       <div class="lcd" id="lcd"></div>
@@ -665,6 +1009,7 @@
     const next = list.length > (page + 1) * per ? '<button class="cand-nav" data-page="1" aria-label="下一页候选词">▸</button>' : '';
     lcd.innerHTML = `<div class="l1"><span class="txt"><span class="before"></span>${S.py ? `<span class="py">${esc(S.py)}</span>` : ''}<span class="cur"></span><span class="after"></span>${t || S.py ? '' : `<span class="ph">${esc(ph)}</span>`}</span><span class="hint">${esc(hint)}</span></div>
       <div class="l2">${S.py ? prev + shown.map((c, i) => `<button class="${i === 0 && page === 0 ? 'on' : ''}" data-cand="${page * per + i}"><i>${i + 1}</i>${esc(c.word)}</button>`).join('') + next
+        : S.target === composerTarget && currentImages().length ? `<div class="draft-images">${draftImagesHtml(currentImages())}</div>`
         : `<span class="ph">${S.zh ? '拼音 · 空格选第一个' : 'ENGLISH'}${S.target === composerTarget && t ? ` · ${t.length} 字` : ''}</span>`}</div>`;
     const input = lcd.querySelector('.txt');
     input.querySelector('.before').textContent = t.slice(0, pos);
@@ -691,8 +1036,9 @@
     const work = currentTurn(), hasText = !!S.target.get();
     const set = (id, on, live) => { const el = document.getElementById(id); if (el) { el.classList.toggle('off', !on); el.classList.toggle('live', !!live); } };
     const composing = S.target === composerTarget;
-    set('abA', hasText || S.py || !composing, false);
-    set('abB', composing && work && S.relay && (hasText || S.py), false);
+    const pictures = composing && currentImages().length;
+    set('abA', hasText || S.py || pictures || !composing, false);
+    set('abB', composing && work && S.relay && (hasText || S.py) && !pictures, false);
     set('abX', composing && work && S.relay, S.stopArm > Date.now());
     set('abY', true, !!S.rec);
     const coin = $('#coin');
@@ -702,6 +1048,10 @@
     }
     const close = $('#deckClose');
     if (close) close.hidden = S.halfOpen || document.body.classList.contains('setup-on');
+    const copy = $('#copyInput');
+    if (copy) { copy.hidden = !composing; copy.disabled = !hasText; }
+    if ($('#pasteInput')) $('#pasteInput').hidden = !composing;
+    if ($('#pickImage')) $('#pickImage').hidden = !composing;
   }
 
   /* ---- text editing ---- */
@@ -808,29 +1158,41 @@
   async function sendComposer() {
     if (S.py) { commitCand(0); return; }
     if (S.target !== composerTarget) { S.target.submit && S.target.submit(); return; }
-    const text = S.composer.trim();
-    if (!text) return;
+    const images = currentImages(), original = S.composer.trim();
+    if (!original && !images.length) return;
+    if (preparingImages) { toast('图片正在载入'); return; }
+    if (images.length > MAX_IMAGES) { toast('每条消息最多 4 张图，请移除多余图片'); return; }
+    const text = original || '请看我附上的图片。';
     const threadId = S.selectedThread;
     if (threadId && !S.threadReady) { toast('正在打开会话，请稍后发送'); return; }
-    const p = { id: Math.random().toString(36).slice(2), text, at: now(), state: 'sending' };
+    const p = { id: Math.random().toString(36).slice(2), text, images, at: now(), state: 'sending' };
+    if (images.length) S.pending = S.pending.filter(item => item.state !== 'fail' || item.text !== text ||
+      item.images?.length !== images.length || !item.images.every((image, i) => image === images[i]));
+    draftImages.delete(threadId);
     S.pending.push(p); setCaret(composerTarget, undefined); S.composer = ''; renderInputbar(); renderChat(true); renderDeckState();
     Native.haptic('medium');
     try {
-      await api('/api/send', { json: { text, threadId } });
+      if (images.length) {
+        const result = await api('/api/send-images', { json: { text: original, threadId, images: images.map(image => image.data) } });
+        p.imageIds = result.imageIds;
+        if (S.selectedThread === threadId) reconcilePending();
+      } else await api('/api/send', { json: { text, threadId } });
       p.state = 'queued'; toast(currentTurn() ? '已排队，当前这轮结束后执行' : '已发送给贾维斯');
     } catch (e) {
       p.state = 'fail';
-      if (S.selectedThread === threadId) { S.composer ||= text; renderInputbar(); }
+      if (images.length) draftImages.set(threadId, [...images, ...(draftImages.get(threadId) || [])]);
+      if (S.selectedThread === threadId) { S.composer ||= original; renderInputbar(); renderDeckState(); }
       else {
         const draft = threadDrafts.get(threadId);
-        if (draft) draft.composer ||= text;
+        if (draft) draft.composer ||= original;
       }
-      toast('发送失败：' + e.message, 4000);
+      toast(images.length && e.message === 'not found' ? '电脑桥接需要更新后才能发送图片' : '发送失败：' + e.message, 4000);
     }
     renderChat(true);
   }
   async function steerComposer() {
     if (S.selectedThread) { toast('本轮补充可在贾维斯会话使用'); return; }
+    if (currentImages().length) { toast('附图请按 A 发送'); return; }
     flushPy();
     const t = currentTurn(), text = S.composer.trim();
     if (!t || !text) { toast(t ? '先输入要补充的话' : '现在没有进行中的任务'); return; }
@@ -864,11 +1226,28 @@
 
   /* ---- voice (Y) ---- */
   const Rec = {
+    warmBase: '',
+    warming: false,
+    async warm() {
+      if (!S.token || S.link !== 'ok' || this.warming || this.warmBase === S.base) return;
+      const base = S.base;
+      this.warming = true;
+      try {
+        // A short, silent PCM block warms even bridges that predate startup preloading.
+        const { res, data } = await readBridge(base + '/api/stt', {
+          method: 'POST', body: new Uint8Array(6400),
+          headers: { Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/octet-stream' },
+        });
+        if (res.ok && typeof data?.text === 'string') this.warmBase = base;
+      } catch { /* A warm-up failure does not block recording. */ }
+      finally { this.warming = false; }
+    },
     async start() {
       if (S.rec) return;
       S.rec = { started: Date.now(), levels: [], busy: false };
       Native.haptic('medium'); renderDeckState();
       S.recTimer = setInterval(renderLCD, 250);
+      this.warm();
       if (Native.has) { Native.post({ cmd: 'recStart' }); return; }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
@@ -902,6 +1281,7 @@
       try {
         if (buf.byteLength < 6400) { this.fail('说话时间太短'); return; }
         const r = await api('/api/stt', { body: buf, headers: { 'Content-Type': 'application/octet-stream' } });
+        this.warmBase = S.base;
         this.done(r.text);
       } catch (e) { this.fail('转写失败：' + e.message); }
     },
@@ -913,7 +1293,49 @@
     fail(msg) { clearInterval(S.recTimer); S.rec = null; toast(msg, 3500); renderDeckState(); },
   };
   window.duoNative = {
-    geometry(geometry) { S.geometry = geometry; computeLayout(); },
+    geometry(geometry, restoring = false) {
+      S.geometry = geometry;
+      if (restoring) {
+        displayRestorePending = true;
+        clearTimeout(restoreDisplayTimer);
+        restoreDisplayTimer = setTimeout(() => {
+          displayRestorePending = false;
+          computeLayout();
+        }, 450);
+      }
+      computeLayout();
+    },
+    popHinge(state) {
+      const changed = display.hinge(state);
+      if (display.role === 'inner' || state.posture === 'closed') popbook.hinge(state);
+      if (changed) computeLayout();
+    },
+    popViewport(width, height) {
+      if (display.transition(width, height)) computeLayout();
+    },
+    popSaved(result) { popbook.saved(result); },
+    popDeleted(result) { popbook.deleted(result); },
+    gameAssetSaved(result) { games.assetSaved(result); },
+    photos(result) {
+      if (photoRequest?.id !== result.id) return;
+      const { resolve } = photoRequest;
+      photoRequest = null;
+      resolve({ files: photoBlobs(result.images || []), failed: result.failed || 0 });
+    },
+    popMotion(x, y, orientation) { popbook.motion(x, y, orientation); },
+    popModel(result) { popbook.model(result); },
+    audioInputs(result) {
+      audioInputs = result;
+      if (overlayKind === 'audio-inputs') showAudioInputs();
+    },
+    paste(result) {
+      if (pendingPaste?.id !== result?.id) return;
+      const { thread } = pendingPaste;
+      pendingPaste = null;
+      if (thread !== S.selectedThread || !acceptsPaste()) return;
+      const images = photoBlobs((result.images || []).slice(0, MAX_IMAGES));
+      return applyPaste(thread, result.text || '', images, result.hasImages);
+    },
     level(v) { if (S.rec) S.rec.levels.push(Math.max(0, Math.min(1, v))); },
     rec(r) {
       if (!S.rec) return;
@@ -922,14 +1344,38 @@
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       Rec.upload(buf.buffer);
     },
-    resume: resumeConnection,
+    resume() {
+      if (displayRestorePending) resumeGamesAfterDisplay = true;
+      else games.setActive(true);
+      resumeConnection();
+    },
+    pauseGames() {
+      displayRestorePending = false;
+      clearTimeout(restoreDisplayTimer);
+      resumeGamesAfterDisplay = false;
+      games.setActive(false);
+    },
+    cameraStatus(state) { games.cameraStatus(state); },
     toolbarAction(action) {
       if (document.body.classList.contains('setup-on') || overlayKind === 'edit') return;
+      if (games.active()) {
+        if (action === 'cartridges') games.close(true);
+        return;
+      }
+      if (popbook.active()) {
+        if (action === 'cartridges') { popbook.close(); showCartsOverlay(); }
+        return;
+      }
       if (action === 'slots') showSlotsOverlay();
       else if (action === 'settings') showSettings();
+      else if (action === 'cartridges') showCartsOverlay();
+      else if (action === 'quota') showOverlay('quota', `<div class="box sheet shadow"><h3>Codex 剩余额度</h3>${quotaHtml()}
+        <div class="row"><span class="grow"></span><button class="pbtn oct" data-act="close" style="--c:var(--p3);color:var(--ink)">关闭</button></div></div>`);
     },
   };
   function resumeConnection() {
+    popbook.resume();
+    if (overlayKind === 'audio-inputs') Native.post({ cmd: 'audioInputs' });
     if (S.link === 'bad' && S.token && !document.body.classList.contains('setup-on')) connect();
   }
 
@@ -950,14 +1396,42 @@
   function showCartsOverlay() {
     S.cards.forEach(c => S.seenCards.add(c.id)); saveCfg(); renderCarts();
     showOverlay('carts', `<div class="box sheet shadow"><h3>SELECT · 卡带库</h3>
-      <div class="carts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px">${S.cards.map(cartHtml).join('')}
+      <div class="carts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px">${popbook.card()}<div data-game-cards style="display:contents">${games.cards()}</div>${S.cards.map(cartHtml).join('')}
       <button class="cart add" data-act="cart-new"><div class="label"><div class="t">+ 新卡带</div></div></button></div>
       <div class="meta">点按填入指令，长按编辑。</div>
-      <div class="row"><span class="grow"></span><button class="pbtn oct" data-act="close" style="--c:var(--p3);color:var(--ink)">关闭</button></div></div>`);
+      <div class="row"><button class="pbtn oct" data-act="games-manage" style="--c:var(--p3);color:var(--ink)">管理游戏</button><span class="grow"></span><button class="pbtn oct" data-act="close" style="--c:var(--p3);color:var(--ink)">关闭</button></div></div>`);
+    const gameCards = $('[data-game-cards]');
+    games.refresh().then(() => { if (gameCards.isConnected) gameCards.innerHTML = games.cards(); });
+  }
+  function gameManagementRows() {
+    const row = (item, action, label, disabled = false) => `<div class="row game-manage-row">
+      <span>${esc(item.title)}</span><button class="pbtn oct" data-act="${action}" data-id="${esc(item.id)}"
+      style="--c:${action === 'game-remove' ? 'var(--pink)' : 'var(--cyan)'}"${disabled ? ' disabled' : ''}>${label}</button></div>`;
+    const visible = games.entries().map(item => row(item, 'game-remove', '删除')).join('');
+    const removed = games.removedEntries().map(item =>
+      row(item, 'game-restore', item.available ? '恢复' : '联网后恢复', !item.available)).join('');
+    return (visible || '<p class="meta">暂无游戏卡带。</p>') + (removed ? '<h3>已删除</h3>' + removed : '');
+  }
+  function showGameManagement(refresh = true) {
+    showOverlay('games-manage', `<div class="box sheet shadow"><div class="row"><h3>管理游戏</h3><span class="grow"></span>
+      <button class="pbtn oct" data-act="games-back" style="--c:var(--p3);color:var(--ink)">返回卡带库</button></div>
+      <div class="game-manage-list">${gameManagementRows()}</div></div>`);
+    if (!refresh) return;
+    const list = $('.game-manage-list');
+    games.refresh().then(() => { if (list.isConnected) list.innerHTML = gameManagementRows(); });
+  }
+  function confirmGameRemoval(id) {
+    const game = games.entries().find(item => item.id === id);
+    if (!game) return;
+    showOverlay('game-remove', `<div class="box sheet shadow"><h3>删除游戏卡带？</h3>
+      <p>将从本机卡带库移除「${esc(game.title)}」，并清理已下载的卡带。以后可在「管理游戏」中恢复。</p>
+      <div class="row"><button class="pbtn oct" data-act="games-manage" style="--c:var(--p3);color:var(--ink)">取消</button>
+      <button class="pbtn oct" data-act="game-remove-confirm" data-id="${esc(id)}" style="--c:var(--pink)">确认删除</button></div></div>`);
   }
   function showSlotsOverlay(refresh = true) {
-    showOverlay('slots', `<div class="box sheet shadow"><h3>START · 存档</h3>${slotsHtml()}
-      <div class="row"><span class="grow"></span><button class="pbtn oct" data-act="close" style="--c:var(--p3);color:var(--ink)">关闭</button></div></div>`);
+    showOverlay('slots', `<div class="box sheet shadow slots-sheet"><div class="row slots-head"><h3>START · 存档</h3><span class="grow"></span>
+      <button class="pbtn oct" data-act="close" style="--c:var(--p3);color:var(--ink)">关闭</button></div>
+      <div class="slots-list">${slotsHtml()}</div></div>`);
     if (refresh) refreshThreads();
   }
   const COLORS = ['#ffc94d', '#5ef2e0', '#ff8a3d', '#ff5e8a', '#9b6bff', '#7cf27c', '#4da3ff', '#f4ecd8'];
@@ -998,12 +1472,33 @@
     };
     openDeck(true); draw();
   }
+  let audioInputs = null;
+  function showAudioInputs() {
+    const preferred = audioInputs?.preferred || {};
+    const devices = audioInputs?.devices || [];
+    const choices = [{ uid: '', name: '自动选择' }, ...devices];
+    const note = !audioInputs ? '正在读取麦克风…'
+      : audioInputs.error || (preferred.uid && !devices.some(device => device.uid === preferred.uid)
+        ? `${preferred.name}未连接，下次录音将自动选择。`
+        : '选择后，下次录音生效。');
+    showOverlay('audio-inputs', `<div class="box sheet shadow"><h3>音频输入设备</h3>
+      ${audioInputs ? `<div>${choices.map(device => {
+        const selected = (preferred.uid || '') === device.uid;
+        return `<button class="box slot ${selected ? 'on' : ''}" data-act="audio-input-select" data-uid="${esc(device.uid)}" aria-pressed="${selected}">
+          <div class="grow" style="min-width:0"><div class="t">${esc(device.name)}</div>${device.bluetooth ? '<div class="m">蓝牙麦克风</div>' : ''}</div>
+          ${selected ? '<span class="led"></span>' : ''}</button>`;
+      }).join('')}</div>` : ''}
+      <div class="meta" role="status">${esc(note)}</div>
+      <div class="row"><button class="pbtn oct" data-act="audio-inputs" style="--c:var(--cyan)">刷新设备</button><span class="grow"></span>
+      <button class="pbtn oct" data-act="settings" style="--c:var(--p3);color:var(--ink)">返回设置</button></div></div>`);
+  }
   function showSettings() {
-    const posture = { closed: '外屏', flat: '已展开', half: '半折' }[S.geometry?.posture];
+    const posture = { closed: '外屏', flat: '已展开', half: '半折' }[display.posture];
     showOverlay('settings', `<div class="box sheet shadow"><h3>SETTINGS · 设置</h3>
       <div class="field"><label>HOME-PC 地址</label><div class="finput">${esc(S.base || '未设置')}</div></div>
-      <button class="toggle ${S.sound ? 'on' : ''}" data-act="sound" aria-pressed="${S.sound}"><i></i>声音 · 按键音效和回复播报</button>
-      <div class="meta">版本 0.1.15 · 连接 ${S.link === 'ok' ? '正常' : '断开'} · 补充/停止通道 ${S.relay ? '就绪' : '未就绪'}<br>
+      <button class="toggle ${S.sound ? 'on' : ''}" data-act="sound" aria-pressed="${S.sound}"><i></i>声音 · 音效和回复播报</button>
+      ${Native.has ? '<div class="row"><button class="pbtn oct" data-act="audio-inputs" style="--c:var(--cyan)">音频输入设备</button></div>' : ''}
+      <div class="meta">版本 0.2.43 · 连接 ${S.link === 'ok' ? '正常' : '断开'} · 补充/停止通道 ${S.relay ? '就绪' : '未就绪'}<br>
       折叠检测：${posture || (S.halfOpen ? '半折' : '可用硬币键手动切换街机布局')}</div>
       <div class="row"><button class="pbtn oct" data-act="repair" style="--c:var(--amber)">重新配对</button>
       <button class="pbtn oct" data-act="reload" style="--c:var(--cyan)">重新连接</button><span class="grow"></span>
@@ -1020,6 +1515,8 @@
   }
   const setup = { host: '', code: '', focus: 'host', msg: '', pending: false };
   function openSetup(msg, focus) {
+    popbook.close();
+    games.close(false);
     pollRequest?.abort();
     pollGen++;
     S.link = 'off';
@@ -1127,15 +1624,38 @@
     const act = el.dataset.act;
     if (act !== 'sound') Native.beep('click');
     switch (act) {
+      case 'popbook': closeOverlay(); popbook.open(); break;
       case 'compose': openDeck(true); break;
+      case 'copy-input': copyInput(); break;
+      case 'paste-input': pasteInput(); break;
+      case 'pick-image': pickImage(); break;
+      case 'preview-image':
+        if (/^[a-f0-9]{32}$/.test(el.dataset.id)) showOverlay('image', `<div class="box sheet shadow"><img class="attachment-preview" src="${esc(attachmentUrl(el.dataset.id))}" alt="附图"><button class="pbtn oct" data-act="close">关闭</button></div>`);
+        break;
+      case 'remove-image':
+        draftImages.set(S.selectedThread, currentImages().filter((_, i) => i !== Number(el.dataset.index)));
+        renderInputbar(); renderDeckState(); break;
       case 'deck-close': flushPy(); openDeck(false); break;
       case 'clear-input': S.py = ''; S.candPage = 0; setCaret(S.target, undefined); S.target.set(''); renderDeckState(); break;
       case 'send': sendComposer(); break;
       case 'steer': steerComposer(); break;
       case 'tab': S.tab = el.dataset.tab; renderTabs(); renderChat(true); break;
+      case 'stage-size': toggleStageWidth(el); break;
       case 'expand': { const id = el.dataset.id; S.expanded.has(id) ? S.expanded.delete(id) : S.expanded.add(id); renderChat(); break; }
       case 'cart': if (!longFired) { const c = cardById(el.dataset.id); if (c) runCard(c); } break;
       case 'cart-new': editCard(null); break;
+      case 'game-cartridge': games.open(el.dataset.id); break;
+      case 'games-manage': showGameManagement(); break;
+      case 'games-back': showCartsOverlay(); break;
+      case 'game-remove': confirmGameRemoval(el.dataset.id); break;
+      case 'game-remove-confirm':
+        if (!games.remove(el.dataset.id)) toast('未能删除游戏卡带');
+        showGameManagement(false);
+        break;
+      case 'game-restore':
+        if (!games.restore(el.dataset.id)) toast('未能恢复游戏卡带');
+        showGameManagement(false);
+        break;
       case 'select': if (!document.body.classList.contains('setup-on')) { Native.haptic(); overlayKind === 'carts' ? closeOverlay() : showCartsOverlay(); } break;
       case 'start': if (!document.body.classList.contains('setup-on')) { Native.haptic(); overlayKind === 'slots' ? closeOverlay() : showSlotsOverlay(); } break;
       case 'slots': showSlotsOverlay(); break;
@@ -1147,6 +1667,13 @@
       case 'card-save': editCard.ctx.save(); break;
       case 'card-del': editCard.ctx.del(); break;
       case 'settings': showSettings(); break;
+      case 'audio-inputs':
+        showAudioInputs();
+        Native.post({ cmd: 'audioInputs' });
+        break;
+      case 'audio-input-select':
+        if (overlayKind === 'audio-inputs') Native.post({ cmd: 'audioInputSelect', uid: el.dataset.uid });
+        break;
       case 'sound':
         S.sound = !S.sound; saveCfg();
         Native.post({ cmd: 'sound', enabled: S.sound }); Native.beep('click');
@@ -1235,6 +1762,7 @@
 
   // hardware keyboard (handy for desktop testing)
   window.addEventListener('keydown', e => {
+    if (popbook.active() || games.active()) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key.startsWith('Arrow') && (S.deckOpen || S.halfOpen || document.body.classList.contains('setup-on'))) {
       moveCaret(e.key[5]); e.preventDefault();
@@ -1247,6 +1775,14 @@
     else if (e.key.length === 1) { Native.beep('key'); insertText(e.key); e.preventDefault(); }
   });
 
+  document.addEventListener('paste', e => {
+    if (!e.clipboardData || !acceptsPaste()) return;
+    const text = e.clipboardData.getData('text/plain');
+    const files = [...e.clipboardData.files].filter(file => file.type.startsWith('image/'));
+    if (!text && !files.length) return;
+    e.preventDefault();
+    applyPaste(S.selectedThread, text, files);
+  });
   window.addEventListener('resize', computeLayout);
   new ResizeObserver(computeLayout).observe($('#app'));
   let userScrollAt = 0;
@@ -1259,12 +1795,40 @@
   new MutationObserver(() => { if (stick) { const c = $('#chat'); requestAnimationFrame(() => { c.scrollTop = c.scrollHeight; }); } }).observe($('#chat'), { childList: true, subtree: true });
   document.addEventListener('load', e => { if (e.target.tagName === 'IMG' && stick) scrollChatBottom(); }, true);
   if (document.fonts) document.fonts.ready.then(() => { if (stick) scrollChatBottom(); });
-  window.addEventListener('orientationchange', () => setTimeout(computeLayout, 120));
+  window.addEventListener('orientationchange', computeLayout);
   window.addEventListener('online', resumeConnection);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeConnection(); });
   setInterval(() => { if (currentTurn()) { renderHero(); renderSide(); renderDeckState(); } }, 1000);
 
   /* ------------------------------------------------------------------ boot */
+  const popbook = createDuoPopBook({
+    api, prepareImage, chooseNativePhotos, Native, esc, toast,
+    context: () => ({ base: S.base, token: S.token, threadId: S.selectedThread,
+      posture: display.posture, layout: S.layout }),
+    onGallery: () => display.confirmCover(),
+    onDismiss: () => {
+      if (layoutRedrawPending) { layoutRedrawPending = false; renderAll(); }
+      computeLayout();
+    },
+    onClose: showCartsOverlay,
+  });
+  const games = createDuoGameCartridges({
+    read: async (path, signal) => {
+      const response = await fetch(S.base + path, { headers: { Authorization: 'Bearer ' + S.token }, redirect: 'error', signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    },
+    readBytes: async (path, signal) => {
+      const response = await fetch(S.base + path, { headers: { Authorization: 'Bearer ' + S.token }, redirect: 'error', signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.arrayBuffer();
+    },
+    saveAsset: Native.has ? (reqId, game, path, b64) => Native.post({ cmd: 'gameAssetSave', reqId, game, path, b64 }) : null,
+    online: () => !!(S.base && S.token),
+    camera: Native.has ? (action, content) => Native.post({ cmd: 'gameCamera', action, ...content }) : null,
+    ime: window.IME,
+    esc, closeOverlay, onClose: showCartsOverlay, root: $('#game-cartridge'),
+  });
   const hashArgs = new URLSearchParams(location.hash.slice(1));
   if (hashArgs.get('t')) { S.token = hashArgs.get('t'); saveCfg(); }
   if (hashArgs.has('arcade')) S.forceArcade = hashArgs.get('arcade') === '1';
@@ -1274,5 +1838,6 @@
   renderAll();
   IME.load('dict/pinyin.txt').then(renderLCD).catch(() => toast('拼音词库加载失败'));
   Native.post({ cmd: 'ready', sound: S.sound, toolbar: !!(S.base && S.token) });
+  popbook.resume();
   if (S.base && S.token) connect(); else openSetup();
 })();

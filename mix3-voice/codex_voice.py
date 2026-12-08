@@ -132,7 +132,7 @@ class VoiceConversation:
 
     def _enqueue(self, prompt):
         result = subprocess.run(
-            [self.executable, "queue", "--thread", self.thread_id, "--message", prompt],
+            [self.executable, "queue", "--resume", "--thread", self.thread_id, "--message", prompt],
             cwd=self.workspace, capture_output=True, encoding="utf-8", errors="replace",
             creationflags=subprocess.CREATE_NO_WINDOW, timeout=20,
         )

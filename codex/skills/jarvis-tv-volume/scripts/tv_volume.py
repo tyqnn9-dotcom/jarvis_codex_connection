@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 
 TV_NAME = "客厅的Redmi 智能电视 A65 2025款"
-LAST_KNOWN = os.environ.get("JARVIS_TV_DESCRIPTION_URL", "")
+LAST_KNOWN = os.environ.get("JARVIS_TV_DESCRIPTION_URL")
 HTTP = build_opener(ProxyHandler({}))
 
 
@@ -118,14 +118,19 @@ def change_volume(host, endpoint, kind, current, target):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("status", "set", "step"))
+    parser.add_argument("action", choices=("status", "set", "step", "power-key"))
     parser.add_argument("value", type=int, nargs="?")
     options = parser.parse_args()
-    if (options.action == "status") != (options.value is None):
-        parser.error("status 无需数值，set 和 step 需要整数。")
+    if (options.action in ("status", "power-key")) != (options.value is None):
+        parser.error("status 和 power-key 无需数值，set 和 step 需要整数。")
     if options.action == "set" and not 0 <= options.value <= 100:
         parser.error("目标音量应在 0 到 100 之间。")
     host, endpoint, kind = find_tv()
+    if options.action == "power-key":
+        with create_connection((host, 6091), timeout=2) as remote:
+            remote.sendall(key_frame(26, 0, 1) + key_frame(26, 1, 2))
+        print("已向客厅电视发送一次电源键。")
+        return
     before = get_volume(endpoint, kind)
     print(f"当前音量: {before}", flush=True)
     if options.action != "status":

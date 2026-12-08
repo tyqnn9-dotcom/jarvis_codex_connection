@@ -73,6 +73,10 @@ MIN_WAKE_VOICE = int(RATE * 0.45)
 FOLLOW_UP_SECONDS = 12.0
 MAX_UTTERANCE_SECONDS = 32
 SHORT_WAKE_THRESHOLD = 0.10
+REDMI_PAD_SHORT_WAKE_THRESHOLD = 0.05
+DEFAULT_VOICE_RMS_FLOOR = 0.0015
+REDMI_PAD_VOICE_RMS_FLOOR = 0.0005
+REDMI_PAD_RECOGNITION_GAIN = 2.0
 FOLLOW_UP_THRESHOLD = 0.19
 ACK_INTERVAL = 1.1
 PORT = "tcp:6000"
@@ -105,12 +109,17 @@ def wake_phone_panel(serial, bring_to_front=False):
 
 
 @contextmanager
-def microphone(stop_app=False, panel=False, usb_device=None, wifi_device=None):
-    serial = paired_wifi_serial(wifi_device) if wifi_device else usb_device or device_serial()
+def microphone(stop_app=False, panel=False, usb_device=None, wifi_device=None, serial=None):
+    try:
+        serial = serial or (paired_wifi_serial(wifi_device) if wifi_device else usb_device or device_serial())
+    except RuntimeError as error:
+        if wifi_device != REDMI_PAD_SERIAL:
+            raise
+        raise ConnectionError(str(error)) from error
     if usb_device and not matches_device(serial, usb_device):
         raise ConnectionError(f"找不到已授权的 USB 设备 {usb_device}。")
     print(f"安卓设备连接：{'Wi-Fi ' + serial if ':' in serial else 'USB ' + serial}", flush=True)
-    if not adb("shell", "pm", "path", ANDROID_APP, serial=serial, check=False).stdout.strip():
+    if not adb("shell", "pm", "path", ANDROID_APP, serial=serial).stdout.strip():
         raise RuntimeError("未找到手机端 MIX 3 USB mic，请先安装。")
     panel_supported = False
     if panel:
@@ -268,7 +277,8 @@ class Speech:
         )
         self.extractor = sherpa_onnx.SpeakerEmbeddingExtractor(config)
 
-    def utterances(self, samples, spotter=None, on_keyword=None):
+    def utterances(self, samples, spotter=None, on_keyword=None, *,
+                   rms_floor=DEFAULT_VOICE_RMS_FLOOR, recognition_gain=1.0):
         recognizer = self.recognizer
         stream = recognizer.create_stream()
         audio = deque(maxlen=850)
@@ -278,14 +288,17 @@ class Speech:
         wake_audio = None
         previous = ""
         for frame in samples:
-            stream.accept_waveform(RATE, frame)
+            recognition_frame = frame
+            if recognition_gain > 1.0:
+                recognition_frame = boost_recognition_frame(frame, recognition_gain)
+            stream.accept_waveform(RATE, recognition_frame)
             audio.append(frame)
             if keyword_stream is not None:
                 for segment in detector.accept(frame):
                     if len(segment) <= RATE * 3:
                         wake_audio = segment
                 if wake_end is None:
-                    keyword_stream.accept_waveform(RATE, frame)
+                    keyword_stream.accept_waveform(RATE, recognition_frame)
                     while spotter.is_ready(keyword_stream):
                         spotter.decode_stream(keyword_stream)
                         if spotter.get_result(keyword_stream):
@@ -293,7 +306,7 @@ class Speech:
                             wake_end = timestamps[-1] + 0.10 if timestamps else sum(map(len, audio)) / RATE
                             if on_keyword is not None:
                                 wake_sample = np.concatenate(tuple(audio))[:int(wake_end * RATE)]
-                                on_keyword(trim_voice(wake_sample))
+                                on_keyword(trim_voice(wake_sample, rms_floor))
                             break
             while recognizer.is_ready(stream):
                 recognizer.decode_stream(stream)
@@ -302,7 +315,7 @@ class Speech:
             endpoint = recognizer.is_endpoint(stream)
             if endpoint and (text or wake_end is not None) or text and text != previous:
                 entire_audio = np.concatenate(tuple(audio))
-                full_audio = trim_voice(entire_audio)
+                full_audio = trim_voice(entire_audio, rms_floor)
                 command_audio = full_audio
                 command = None
                 if wake_end is not None:
@@ -315,10 +328,10 @@ class Speech:
                     prefix = WAKE_WORD.match(text)
                     command = text[prefix.end():].strip() if prefix else fallback
                     if command:
-                        command_audio = trim_voice(entire_audio[cut:])
-                        wake_audio = trim_voice(entire_audio[:cut])
+                        command_audio = trim_voice(entire_audio[cut:], rms_floor)
+                        wake_audio = trim_voice(entire_audio[:cut], rms_floor)
                     elif wake_audio is None:
-                        wake_audio = trim_voice(entire_audio[:cut])
+                        wake_audio = trim_voice(entire_audio[:cut], rms_floor)
                 yield text, command_audio, endpoint, command, wake_audio, full_audio
                 previous = text
             if endpoint:
@@ -343,12 +356,19 @@ class Speech:
         return vector / norm if norm > 0 and np.isfinite(norm) else None
 
 
-def trim_voice(audio):
+def boost_recognition_frame(frame, gain):
+    peak = float(np.max(np.abs(frame), initial=0.0))
+    if not peak:
+        return frame
+    return frame * max(1.0, min(gain, 0.98 / peak))
+
+
+def trim_voice(audio, rms_floor=DEFAULT_VOICE_RMS_FLOOR):
     if len(audio) < 320:
         return audio
     blocks = audio[:len(audio) // 320 * 320].reshape(-1, 320)
     rms = np.sqrt(np.mean(np.square(blocks), axis=1))
-    voiced = np.flatnonzero(rms >= max(0.0015, float(rms.max()) * 0.045))
+    voiced = np.flatnonzero(rms >= max(rms_floor, float(rms.max()) * 0.045))
     if not voiced.size:
         return audio[:0]
     return audio[max(0, voiced[0] - 5) * 320:(voiced[-1] + 6) * 320]
@@ -918,7 +938,7 @@ def wake_strength(audio):
     return float(np.median(np.sort(levels)[-10:]))
 
 
-def listen(speech, threshold, usb_device=None, wifi_device=None):
+def listen(speech, threshold, usb_device=None, wifi_device=None, serial=None):
     if not PROFILE.exists():
         raise RuntimeError("请先运行「Enroll-MIX3-Voice.cmd」。")
     profile = np.load(PROFILE, allow_pickle=False)
@@ -941,10 +961,13 @@ def listen(speech, threshold, usb_device=None, wifi_device=None):
     suppress_busy_utterance = False
     busy_wake_reported = False
     short_wake_profile = len(wake_profile) == 2
-    is_redmi_pad = REDMI_PAD_SERIAL in (usb_device, wifi_device)
-    wake_required = min(threshold, SHORT_WAKE_THRESHOLD) if short_wake_profile else threshold
+    is_redmi_pad = bool(REDMI_PAD_SERIAL) and REDMI_PAD_SERIAL in (usb_device, wifi_device)
+    short_wake_threshold = REDMI_PAD_SHORT_WAKE_THRESHOLD if is_redmi_pad else SHORT_WAKE_THRESHOLD
+    wake_required = min(threshold, short_wake_threshold) if short_wake_profile else threshold
     follow_up_required = min(threshold, FOLLOW_UP_THRESHOLD)
     print(f"声纹阈值：短唤醒 {wake_required:.2f}，会话指令 {follow_up_required:.2f}。", flush=True)
+    if is_redmi_pad:
+        print(f"平板输入：音量门槛 {REDMI_PAD_VOICE_RMS_FLOOR:g}，识别增益最高 {REDMI_PAD_RECOGNITION_GAIN:g} 倍。", flush=True)
     print(f"唤醒提示音峰值：满幅的 {WAKE_CUE_LEVEL:.0%}。", flush=True)
     print("启动后请说「贾维斯」并接着说指令。按 Ctrl+C 停止。", flush=True)
     executable = codex_executable()
@@ -958,7 +981,7 @@ def listen(speech, threshold, usb_device=None, wifi_device=None):
             print(f"桌面 Codex 预连接失败，将在收到指令后重试：{error}", flush=True)
         with ExitStack() as connection_scope:
             connection, initial, panel_supported, serial = connection_scope.enter_context(
-                microphone(stop_app=True, panel=True, usb_device=usb_device, wifi_device=wifi_device))
+                microphone(stop_app=True, panel=True, usb_device=usb_device, wifi_device=wifi_device, serial=serial))
             election = WakeElection(ROOT / "runtime" / "wake-election.sqlite3")
             connection_scope.callback(election.close)
             tablet_rich = is_redmi_pad and panel_supported >= 111
@@ -1072,7 +1095,11 @@ def listen(speech, threshold, usb_device=None, wifi_device=None):
             samples = observed_frames(frames(connection, initial, receive_steering if tablet_rich else None),
                                       serial, connection.getpeername()[1], heartbeat)
             connection_scope.callback(samples.close)
-            events = speech.utterances(maintain_owner(samples), spotter, on_keyword)
+            events = speech.utterances(
+                maintain_owner(samples), spotter, on_keyword,
+                rms_floor=REDMI_PAD_VOICE_RMS_FLOOR if is_redmi_pad else DEFAULT_VOICE_RMS_FLOOR,
+                recognition_gain=REDMI_PAD_RECOGNITION_GAIN if is_redmi_pad else 1.0,
+            )
             for text, audio, final, keyword_command, wake_audio, full_audio in events:
                 now = time.monotonic()
                 poll_completed_work()
@@ -1197,6 +1224,27 @@ def probe(usb_device=None, wifi_device=None):
         raise RuntimeError("手机返回的麦克风样本全为零。")
 
 
+def listen_on_redmi_wifi(speech, threshold):
+    while True:
+        try:
+            listen(speech, threshold, wifi_device=REDMI_PAD_SERIAL)
+            return
+        except (ConnectionError, TimeoutError, subprocess.SubprocessError) as error:
+            print(f"平板连接暂时中断，等待重新发现：{error}", flush=True)
+            time.sleep(10)
+
+
+def listen_on_mix3(speech, threshold):
+    while True:
+        try:
+            serial = device_serial()
+            listen(speech, threshold, serial=serial)
+            return
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"MIX 3 连接暂时中断，10 秒后重连：{error}", flush=True)
+            time.sleep(10)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("start", "enroll", "enroll-wake", "listen", "check", "probe", "playback-check"))
@@ -1204,17 +1252,17 @@ if __name__ == "__main__":
     parser.add_argument("--log-file", type=Path)
     device_options = parser.add_mutually_exclusive_group()
     device_options.add_argument("--usb-device", help="附加安卓设备的 USB 序列号")
-    device_options.add_argument("--tablet", action="store_true", help="使用本机配置中的 REDMI Pad")
     device_options.add_argument("--wifi-device", help="已配对的附加安卓设备的序列号")
+    device_options.add_argument("--tablet", action="store_true", help="使用本机配置中的 REDMI Pad")
     options = parser.parse_args()
-    if options.log_file:
-        sys.stdout = sys.stderr = options.log_file.open("a", encoding="utf-8", buffering=1)
-    if not 0.0 < options.threshold < 1.0:
-        parser.error("threshold 必须在 0 到 1 之间。")
     if options.tablet:
         if not REDMI_PAD_SERIAL:
             parser.error("请在 devices.local.toml 中配置平板序列号。")
         options.wifi_device = REDMI_PAD_SERIAL
+    if options.log_file:
+        sys.stdout = sys.stderr = options.log_file.open("a", encoding="utf-8", buffering=1)
+    if not 0.0 < options.threshold < 1.0:
+        parser.error("threshold 必须在 0 到 1 之间。")
     extra_device = options.wifi_device or options.usb_device
     if options.wifi_device is not None or options.usb_device is not None:
         if not extra_device or not re.fullmatch(r"[A-Za-z0-9_-]+", extra_device) or extra_device == USB_SERIAL:
@@ -1239,7 +1287,12 @@ if __name__ == "__main__":
                     HALT.unlink(missing_ok=True)
                 if options.mode == "start" and not PROFILE.exists():
                     enroll(speech)
-                listen(speech, options.threshold, **target)
+                if REDMI_PAD_SERIAL and options.wifi_device == REDMI_PAD_SERIAL:
+                    listen_on_redmi_wifi(speech, options.threshold)
+                elif extra_device is None:
+                    listen_on_mix3(speech, options.threshold)
+                else:
+                    listen(speech, options.threshold, **target)
             else:
                 check(speech)
     except KeyboardInterrupt:

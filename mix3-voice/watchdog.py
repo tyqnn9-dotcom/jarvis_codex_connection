@@ -1,5 +1,5 @@
+import argparse
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
 import json
 import msvcrt
 from pathlib import Path
@@ -10,14 +10,13 @@ import time
 
 from codex_voice import ConversationError, VoiceConversation
 from listener_health import HALT, HEARTBEAT, ROOT, read, record
-from mix3_connection import adb, wifi_serial
-from night_power import prepare_night, restore_morning
+from mix3_connection import adb, device_serial
+from night_power import restore_morning
 
 ENTRY = ROOT / "voice.py"
 ADOPTED = ROOT / "watchdog-adoption.json"
 MAX_ATTEMPTS = 3
 FRESH_SECONDS = 20
-BEIJING = timezone(timedelta(hours=8))
 
 
 def windows_shell(command):
@@ -116,31 +115,9 @@ def restart_listener(pids, wifi_device=None, log_file=None):
     )
 
 
-def quiet_hours(now=None):
-    local_time = datetime.now(BEIJING) if now is None else now.astimezone(BEIJING)
-    return 2 <= local_time.hour < 8
-
-
-def pause_for_night():
-    pids = listener_pids()
-    heartbeat = read(HEARTBEAT) if pids else {}
-    if pids:
-        stop_listeners(pids)
-        if listener_pids():
-            raise RuntimeError("仍有语音监听进程在运行。")
-    if heartbeat.get("pid") in pids and "serial" in heartbeat and "port" in heartbeat:
-        serial = heartbeat["serial"]
-        port = f'tcp:{heartbeat["port"]}'
-        routes = adb("forward", "--list", check=False, timeout=5).stdout.splitlines()
-        if any(line.split() == [serial, port, "tcp:6000"] for line in routes):
-            adb("forward", "--remove", port, serial=serial, check=False, timeout=5)
-    power = prepare_night(datetime.now(BEIJING).date().isoformat())
-    return {"state": "night_paused", "battery_saver": power["battery_saver"]}
-
-
-def stopped(reason, attempts):
+def retry_later(reason, attempts):
     record(HALT, {"reason": reason, "attempts": attempts, "updated": time.time()})
-    return {"state": "stop", "reason": reason, "attempts": attempts}
+    return {"state": "retry", "reason": reason, "attempts": attempts}
 
 
 @contextmanager
@@ -159,22 +136,22 @@ def single_run():
                 msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def watchdog():
-    if quiet_hours():
-        return pause_for_night()
+def ensure_listener():
+    if listener_pids():
+        return {"state": "running"}
+    restart_listener([], log_file=ROOT / "runtime" / "mix3-supervised.log")
+    return {"state": "started"}
 
+
+def watchdog():
     from voice import WORK_MARKER, WORK_PROJECT, codex_executable
 
-    previous = read(HALT)
-    if HALT.exists():
-        return {
-            "state": "stop", "reason": previous.get("reason", "已经停止，等待人工重启"),
-            "attempts": previous.get("attempts", 0),
-        }
+    try:
+        serial = device_serial()
+    except ConnectionError:
+        ensure_listener()
+        return retry_later("暂时找不到已配置的 MIX 3", 0)
     executable = codex_executable()
-    serial = wifi_serial()
-    if serial is None:
-        return stopped("局域网找不到已配置的 MIX 3", 0)
     try:
         restore_morning(serial)
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
@@ -183,6 +160,7 @@ def watchdog():
     mic_ok = microphone_healthy(serial, listener_pids())
     desktop_ok = desktop_healthy(executable, WORK_PROJECT, WORK_MARKER)
     if mic_ok and desktop_ok:
+        HALT.unlink(missing_ok=True)
         return {"state": "healthy", "device": serial}
 
     last_error = ""
@@ -191,35 +169,41 @@ def watchdog():
             if not desktop_ok and not desktop_running():
                 start_desktop(executable, WORK_PROJECT)
             if not mic_ok:
-                restart_listener(listener_pids())
+                restart_listener(listener_pids(), log_file=ROOT / "runtime" / "mix3-supervised.log")
             deadline = time.monotonic() + 12
             while time.monotonic() < deadline:
                 mic_ok = microphone_healthy(serial, listener_pids())
                 if mic_ok and desktop_running():
                     desktop_ok = desktop_healthy(executable, WORK_PROJECT, WORK_MARKER)
                     if desktop_ok:
+                        HALT.unlink(missing_ok=True)
                         return {"state": "recovered", "device": serial, "attempts": attempt}
                     break
                 time.sleep(1.5)
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             last_error = str(error)
-        if wifi_serial() is None:
-            return stopped("局域网找不到已配置的 MIX 3", attempt)
+        try:
+            serial = device_serial()
+        except ConnectionError:
+            return retry_later("暂时找不到已配置的 MIX 3", attempt)
 
     missing = "麦克风监听" if not mic_ok else "桌面 Codex 会话"
     reason = f"尝试 {MAX_ATTEMPTS} 次后仍未恢复{missing}"
     if last_error:
         reason += f"（{last_error}）"
-    return stopped(reason, MAX_ATTEMPTS)
+    return retry_later(reason, MAX_ATTEMPTS)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--listener-only", action="store_true")
+    args = parser.parse_args()
     with single_run() as acquired:
         try:
-            result = watchdog() if acquired else {"state": "busy"}
-        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-            if quiet_hours():
-                result = {"state": "night_error", "reason": str(error)}
+            if not acquired:
+                result = {"state": "busy"}
             else:
-                result = stopped(f"巡检无法继续：{error}", 0)
+                result = ensure_listener() if args.listener_only else watchdog()
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            result = retry_later(f"本轮巡检失败：{error}", 0)
         print(json.dumps(result, ensure_ascii=False))

@@ -17,7 +17,7 @@ from build_widget import DEPLOYMENT as WIDGET_DEPLOYMENT, WIDGET_EXECUTABLE, pre
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TC = Path(os.environ.get("JARVIS_DUO_TOOLCHAIN") or ROOT / "toolchain")
+TC = ROOT / "toolchain"
 CLANG = TC / "llvm" / "bin" / "clang.exe"
 SDK_OVERRIDE = os.environ.get("JARVIS_DUO_IOS_SDK")
 NS_PORT_SDKS = Path(os.environ["LOCALAPPDATA"]) / "NS Port Builder" / "sdks"
@@ -69,7 +69,7 @@ def main():
     APP.mkdir(parents=True)
     env = dict(os.environ, PATH=str(CLANG.parent) + os.pathsep + os.environ["PATH"])
     resource_dir = Path(subprocess.check_output([CLANG, "-print-resource-dir"], text=True).strip())
-    sources = [HERE / "main.m", HERE / "robot_audio.c"]
+    sources = [HERE / "main.m", HERE / "dual_camera.m", HERE / "robot_audio.c"]
     if sdk_version(SDK) >= (27, 1) and not (resource_dir / "lib" / "darwin" / "libclang_rt.ios.a").is_file():
         sources.append(HERE / "availability.c")
 
@@ -88,7 +88,7 @@ def main():
         "-Wno-deprecated-declarations", "-fuse-ld=lld",
         *sources, "-o", APP / "JarvisDuo",
         "-framework", "Foundation", "-framework", "UIKit", "-framework", "WebKit", "-framework", "AVFoundation",
-        "-framework", "CoreGraphics",
+        "-framework", "CoreGraphics", "-framework", "PhotosUI", "-framework", "CoreMotion", "-framework", "ImageIO",
         "-Wl,-dead_strip", *widget_link,
     ]
     print(">", " ".join(str(c) for c in cmd))
@@ -102,7 +102,11 @@ def main():
     run([sys.executable, HERE / "make_icon.py", BUILD / "icons"])
     for name in ("AppIcon60x60@2x.png", "AppIcon60x60@3x.png"):
         shutil.copy2(BUILD / "icons" / name, APP / name)
-    shutil.copytree(WWW, APP / "www", ignore=shutil.ignore_patterns("*.map", ".DS_Store"))
+    shutil.copytree(
+        WWW,
+        APP / "www",
+        ignore=shutil.ignore_patterns("*.map", ".DS_Store", "quiet-lake-data", "raw", "*.mjs", "*.py"),
+    )
 
     DIST.mkdir(exist_ok=True)
     ipa = DIST / "JarvisDuo.ipa"

@@ -1,0 +1,920 @@
+[
+  {
+    "id": "jiangnan",
+    "idx": 0,
+    "name": "江南荷塘湿地",
+    "region": "太湖·江南水网",
+    "desc": "烟雨荷荡、垂柳木桩与红灯栈影相映，水草丰茂，盛产鲫鲤鲂鳑鲏与伏草黑鱼。",
+    "maxDepth": 8,
+    "worldW": 92,
+    "worldH": 73,
+    "seed": 1011,
+    "lilyDensity": 1.45,
+    "reedDensity": 1.25,
+    "rockScale": 0.85,
+    "floraStyle": "lotus",
+    "bedColors": {
+      "sand": [
+        0.62,
+        0.56,
+        0.39
+      ],
+      "moss": [
+        0.28,
+        0.45,
+        0.3
+      ],
+      "deep": [
+        0.13,
+        0.28,
+        0.29
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.015,
+        0.125,
+        0.155
+      ],
+      "dayShallow": [
+        0.052,
+        0.275,
+        0.235
+      ],
+      "duskDeep": [
+        0.024,
+        0.068,
+        0.108
+      ],
+      "duskShallow": [
+        0.082,
+        0.152,
+        0.135
+      ],
+      "nightDeep": [
+        0.008,
+        0.028,
+        0.068
+      ],
+      "nightShallow": [
+        0.02,
+        0.068,
+        0.112
+      ]
+    },
+    "zones": [
+      {
+        "name": "十里荷荡",
+        "cx": -21,
+        "cz": -15,
+        "baseDepth": 2.2,
+        "terrain": "weed",
+        "horizon": "maps/jiangnan_horizon_cove.webp",
+        "tag": "浮莲垂柳 · 浅水草区"
+      },
+      {
+        "name": "柳桩浅湾",
+        "cx": -20,
+        "cz": 16,
+        "baseDepth": 1.8,
+        "terrain": "wood",
+        "horizon": "maps/jiangnan_horizon_cove.webp",
+        "tag": "木桩栈桥 · 掩体浅湾"
+      },
+      {
+        "name": "青石藕池",
+        "cx": 20,
+        "cz": -13,
+        "baseDepth": 4.8,
+        "terrain": "reef",
+        "horizon": "maps/jiangnan_horizon.webp",
+        "tag": "太湖青石 · 藕池岩坎"
+      },
+      {
+        "name": "太湖深镜",
+        "cx": 13,
+        "cz": 15,
+        "baseDepth": 7.8,
+        "terrain": "deep",
+        "horizon": "maps/jiangnan_horizon_deep.webp",
+        "tag": "浩渺深镜 · 开阔深水"
+      }
+    ]
+  },
+  {
+    "id": "mountain",
+    "idx": 1,
+    "name": "浙皖清溪山涧",
+    "region": "富春·徽州溪潭",
+    "desc": "卵石溪床清澈见底，倒木青苔与飘落红枫点缀深涧，桃花鱼、石斑与军鱼活跃。",
+    "maxDepth": 12,
+    "worldW": 92,
+    "worldH": 73,
+    "seed": 2027,
+    "lilyDensity": 0.25,
+    "reedDensity": 0.85,
+    "rockScale": 1.25,
+    "floraStyle": "stream",
+    "bedColors": {
+      "sand": [
+        0.7,
+        0.62,
+        0.46
+      ],
+      "moss": [
+        0.34,
+        0.48,
+        0.32
+      ],
+      "deep": [
+        0.14,
+        0.31,
+        0.35
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.012,
+        0.142,
+        0.188
+      ],
+      "dayShallow": [
+        0.06,
+        0.318,
+        0.286
+      ],
+      "duskDeep": [
+        0.022,
+        0.072,
+        0.125
+      ],
+      "duskShallow": [
+        0.088,
+        0.165,
+        0.155
+      ],
+      "nightDeep": [
+        0.007,
+        0.03,
+        0.078
+      ],
+      "nightShallow": [
+        0.022,
+        0.076,
+        0.128
+      ]
+    },
+    "zones": [
+      {
+        "name": "红枫砾滩",
+        "cx": -21,
+        "cz": -13,
+        "baseDepth": 1.6,
+        "terrain": "shoal",
+        "horizon": "maps/mountain_horizon_cove.webp",
+        "tag": "红枫卵石 · 清浅砾滩"
+      },
+      {
+        "name": "沉木溪弯",
+        "cx": 18,
+        "cz": -16,
+        "baseDepth": 4.5,
+        "terrain": "wood",
+        "horizon": "maps/mountain_horizon_cove.webp",
+        "tag": "青苔倒木 · 溪弯掩体"
+      },
+      {
+        "name": "青岩深涧",
+        "cx": 21,
+        "cz": 13,
+        "baseDepth": 11.6,
+        "terrain": "reef",
+        "horizon": "maps/mountain_horizon_deep.webp",
+        "tag": "青岩峭壁 · 峡谷深涧"
+      },
+      {
+        "name": "苔瀑回水",
+        "cx": -16,
+        "cz": 16,
+        "baseDepth": 6.8,
+        "terrain": "deep",
+        "horizon": "maps/mountain_horizon.webp",
+        "tag": "飞瀑回潭 · 幽碧深池"
+      }
+    ]
+  },
+  {
+    "id": "yangtze",
+    "idx": 2,
+    "name": "长江烟波大江",
+    "region": "荆江·鄱阳江汉",
+    "desc": "浩淼江面耸立航标木桩与巨型暗礁，翘嘴鳡鱼巡游，深槽潜藏巨鲇与长江古鲟。",
+    "maxDepth": 24,
+    "worldW": 102,
+    "worldH": 79,
+    "seed": 3049,
+    "lilyDensity": 0.15,
+    "reedDensity": 1.05,
+    "rockScale": 1.4,
+    "floraStyle": "river",
+    "bedColors": {
+      "sand": [
+        0.56,
+        0.5,
+        0.38
+      ],
+      "moss": [
+        0.26,
+        0.38,
+        0.32
+      ],
+      "deep": [
+        0.09,
+        0.2,
+        0.26
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.013,
+        0.098,
+        0.148
+      ],
+      "dayShallow": [
+        0.042,
+        0.218,
+        0.214
+      ],
+      "duskDeep": [
+        0.025,
+        0.058,
+        0.102
+      ],
+      "duskShallow": [
+        0.078,
+        0.132,
+        0.128
+      ],
+      "nightDeep": [
+        0.007,
+        0.022,
+        0.058
+      ],
+      "nightShallow": [
+        0.018,
+        0.056,
+        0.098
+      ]
+    },
+    "zones": [
+      {
+        "name": "荻花江洲",
+        "cx": -25,
+        "cz": -16,
+        "baseDepth": 4.5,
+        "terrain": "weed",
+        "horizon": "maps/yangtze_horizon_cove.webp",
+        "tag": "荻花芦洲 · 浅湾水草"
+      },
+      {
+        "name": "航标沙坎",
+        "cx": 23,
+        "cz": -15,
+        "baseDepth": 10.2,
+        "terrain": "shoal",
+        "horizon": "maps/yangtze_horizon_cove.webp",
+        "tag": "航标沙坎 · 缓流浅滩"
+      },
+      {
+        "name": "暗礁航槽",
+        "cx": -20,
+        "cz": 18,
+        "baseDepth": 17.5,
+        "terrain": "reef",
+        "horizon": "maps/yangtze_horizon.webp",
+        "tag": "江底暗礁 · 乱石激流"
+      },
+      {
+        "name": "江心龙渊",
+        "cx": 20,
+        "cz": 16,
+        "baseDepth": 23.8,
+        "terrain": "deep",
+        "horizon": "maps/yangtze_horizon_deep.webp",
+        "tag": "江心龙渊 · 万丈深槽"
+      }
+    ]
+  },
+  {
+    "id": "north",
+    "idx": 3,
+    "name": "北国冷湖松林",
+    "region": "黑龙江·喀纳斯寒潭",
+    "desc": "苍翠松林岛屿与玄武黑岩倒映幽蓝寒潭，栖息着哲罗鲑、白斑狗鱼与黑龙江达氏鳇。",
+    "maxDepth": 28,
+    "worldW": 102,
+    "worldH": 79,
+    "seed": 4073,
+    "lilyDensity": 0.05,
+    "reedDensity": 0.65,
+    "rockScale": 1.42,
+    "floraStyle": "alpine",
+    "bedColors": {
+      "sand": [
+        0.48,
+        0.49,
+        0.46
+      ],
+      "moss": [
+        0.2,
+        0.35,
+        0.34
+      ],
+      "deep": [
+        0.07,
+        0.16,
+        0.28
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.009,
+        0.082,
+        0.172
+      ],
+      "dayShallow": [
+        0.032,
+        0.205,
+        0.262
+      ],
+      "duskDeep": [
+        0.018,
+        0.05,
+        0.122
+      ],
+      "duskShallow": [
+        0.062,
+        0.12,
+        0.158
+      ],
+      "nightDeep": [
+        0.006,
+        0.017,
+        0.07
+      ],
+      "nightShallow": [
+        0.016,
+        0.048,
+        0.116
+      ]
+    },
+    "zones": [
+      {
+        "name": "青松礁岬",
+        "cx": -25,
+        "cz": -16,
+        "baseDepth": 4.5,
+        "terrain": "reef",
+        "horizon": "maps/north_horizon_cove.webp",
+        "tag": "青松岩岬 · 花岗礁岸"
+      },
+      {
+        "name": "冷泉砾坡",
+        "cx": 25,
+        "cz": -13,
+        "baseDepth": 11.0,
+        "terrain": "shoal",
+        "horizon": "maps/north_horizon.webp",
+        "tag": "冷泉砾坡 · 桦林浅滩"
+      },
+      {
+        "name": "玄武深峡",
+        "cx": -21,
+        "cz": 18,
+        "baseDepth": 19.5,
+        "terrain": "grotto",
+        "horizon": "maps/north_horizon_deep.webp",
+        "tag": "玄武深峡 · 寒岩暗窟"
+      },
+      {
+        "name": "寒潭冰渊",
+        "cx": 18,
+        "cz": 18,
+        "baseDepth": 27.8,
+        "terrain": "deep",
+        "horizon": "maps/north_horizon_deep.webp",
+        "tag": "寒潭冰渊 · 幽蓝深渊"
+      }
+    ]
+  },
+  {
+    "id": "karst",
+    "idx": 4,
+    "name": "西南喀斯特秘潭",
+    "region": "漓江·洱海·澜沧秘境",
+    "desc": "青白喀斯特石峰拔水而起，碧玉清泉直透潭底，藏有雅鱼、金线鲃、芝麻剑与巨魾。",
+    "maxDepth": 20,
+    "worldW": 96,
+    "worldH": 76,
+    "seed": 5099,
+    "lilyDensity": 0.55,
+    "reedDensity": 0.75,
+    "rockScale": 1.35,
+    "floraStyle": "karst",
+    "bedColors": {
+      "sand": [
+        0.76,
+        0.73,
+        0.62
+      ],
+      "moss": [
+        0.24,
+        0.52,
+        0.38
+      ],
+      "deep": [
+        0.08,
+        0.29,
+        0.32
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.009,
+        0.152,
+        0.176
+      ],
+      "dayShallow": [
+        0.056,
+        0.365,
+        0.305
+      ],
+      "duskDeep": [
+        0.02,
+        0.075,
+        0.118
+      ],
+      "duskShallow": [
+        0.085,
+        0.178,
+        0.158
+      ],
+      "nightDeep": [
+        0.006,
+        0.032,
+        0.074
+      ],
+      "nightShallow": [
+        0.02,
+        0.084,
+        0.125
+      ]
+    },
+    "zones": [
+      {
+        "name": "碧玉浅滩",
+        "cx": -23,
+        "cz": -15,
+        "baseDepth": 3.0,
+        "terrain": "shoal",
+        "horizon": "maps/karst_horizon_cove.webp",
+        "tag": "碧玉浅滩 · 石阶钙华"
+      },
+      {
+        "name": "青峰石林",
+        "cx": 21,
+        "cz": -15,
+        "baseDepth": 8.6,
+        "terrain": "reef",
+        "horizon": "maps/karst_horizon.webp",
+        "tag": "青峰石林 · 喀斯特岩礁"
+      },
+      {
+        "name": "暗河涌口",
+        "cx": -18,
+        "cz": 16,
+        "baseDepth": 14.8,
+        "terrain": "grotto",
+        "horizon": "maps/karst_horizon_deep.webp",
+        "tag": "暗河涌口 · 溶洞暗泉"
+      },
+      {
+        "name": "天镜深窟",
+        "cx": 18,
+        "cz": 16,
+        "baseDepth": 19.8,
+        "terrain": "deep",
+        "horizon": "maps/karst_horizon_deep.webp",
+        "tag": "天镜深窟 · 幽潭绝壁"
+      }
+    ]
+  },
+  {
+    "id": "lingnan",
+    "idx": 5,
+    "name": "岭南榕溪暖水",
+    "region": "珠江·丹霞暖水湾",
+    "desc": "丹霞红岩映衬古榕垂根与肥阔浮莲，暖水生机盎然，土鲮、七星鱼、大刺鳅群聚。",
+    "maxDepth": 16,
+    "worldW": 96,
+    "worldH": 76,
+    "seed": 6121,
+    "lilyDensity": 1.15,
+    "reedDensity": 1.2,
+    "rockScale": 1.05,
+    "floraStyle": "tropic",
+    "bedColors": {
+      "sand": [
+        0.7,
+        0.52,
+        0.36
+      ],
+      "moss": [
+        0.32,
+        0.5,
+        0.25
+      ],
+      "deep": [
+        0.15,
+        0.28,
+        0.22
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.018,
+        0.128,
+        0.126
+      ],
+      "dayShallow": [
+        0.072,
+        0.29,
+        0.195
+      ],
+      "duskDeep": [
+        0.034,
+        0.072,
+        0.09
+      ],
+      "duskShallow": [
+        0.108,
+        0.168,
+        0.114
+      ],
+      "nightDeep": [
+        0.01,
+        0.03,
+        0.054
+      ],
+      "nightShallow": [
+        0.026,
+        0.074,
+        0.092
+      ]
+    },
+    "zones": [
+      {
+        "name": "古榕气根湾",
+        "cx": -23,
+        "cz": -15,
+        "baseDepth": 2.4,
+        "terrain": "wood",
+        "horizon": "maps/lingnan_horizon_cove.webp",
+        "tag": "古榕气根 · 树荫掩体"
+      },
+      {
+        "name": "暖水莲洲",
+        "cx": 20,
+        "cz": -13,
+        "baseDepth": 5.8,
+        "terrain": "weed",
+        "horizon": "maps/lingnan_horizon.webp",
+        "tag": "暖水莲洲 · 茂盛水草"
+      },
+      {
+        "name": "丹霞红礁",
+        "cx": -20,
+        "cz": 16,
+        "baseDepth": 11.2,
+        "terrain": "reef",
+        "horizon": "maps/lingnan_horizon_deep.webp",
+        "tag": "丹霞红礁 · 暖流石缝"
+      },
+      {
+        "name": "珠江暖渊",
+        "cx": 20,
+        "cz": 15,
+        "baseDepth": 15.8,
+        "terrain": "deep",
+        "horizon": "maps/lingnan_horizon_deep.webp",
+        "tag": "珠江暖渊 · 丹崖深槽"
+      }
+    ]
+  },
+  {
+    "id": "plateau",
+    "idx": 6,
+    "name": "青藏高原圣湖",
+    "region": "青海湖·雅鲁藏布",
+    "desc": "雪域湛蓝琉璃湖面澄澈如天镜，礁石上叠起玛尼石堆与五彩经幡，湟鱼与高原裂腹鱼洄游。",
+    "maxDepth": 26,
+    "worldW": 102,
+    "worldH": 79,
+    "seed": 7159,
+    "lilyDensity": 0.0,
+    "reedDensity": 0.35,
+    "rockScale": 1.38,
+    "floraStyle": "plateau",
+    "bedColors": {
+      "sand": [
+        0.72,
+        0.69,
+        0.6
+      ],
+      "moss": [
+        0.28,
+        0.44,
+        0.42
+      ],
+      "deep": [
+        0.06,
+        0.17,
+        0.32
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.008,
+        0.095,
+        0.225
+      ],
+      "dayShallow": [
+        0.035,
+        0.275,
+        0.345
+      ],
+      "duskDeep": [
+        0.018,
+        0.054,
+        0.148
+      ],
+      "duskShallow": [
+        0.068,
+        0.145,
+        0.205
+      ],
+      "nightDeep": [
+        0.005,
+        0.02,
+        0.088
+      ],
+      "nightShallow": [
+        0.016,
+        0.062,
+        0.152
+      ]
+    },
+    "zones": [
+      {
+        "name": "经幡白石滩",
+        "cx": -25,
+        "cz": -16,
+        "baseDepth": 3.8,
+        "terrain": "shoal",
+        "horizon": "maps/plateau_horizon_cove.webp",
+        "tag": "经幡白石 · 圣湖浅砾"
+      },
+      {
+        "name": "湟鱼洄游湾",
+        "cx": 23,
+        "cz": -15,
+        "baseDepth": 9.4,
+        "terrain": "weed",
+        "horizon": "maps/plateau_horizon.webp",
+        "tag": "洄游清湾 · 高原浅草"
+      },
+      {
+        "name": "玛尼深礁",
+        "cx": -20,
+        "cz": 18,
+        "baseDepth": 17.6,
+        "terrain": "reef",
+        "horizon": "maps/plateau_horizon_deep.webp",
+        "tag": "玛尼深礁 · 冷岩峭坡"
+      },
+      {
+        "name": "圣湖蓝渊",
+        "cx": 20,
+        "cz": 16,
+        "baseDepth": 25.8,
+        "terrain": "deep",
+        "horizon": "maps/plateau_horizon_deep.webp",
+        "tag": "圣湖蓝渊 · 极寒天镜"
+      }
+    ]
+  },
+  {
+    "id": "yellowriver",
+    "idx": 7,
+    "name": "黄河古渡沙洲",
+    "region": "晋陕·中原黄河湿地",
+    "desc": "琥珀金绿河水绕过层叠黄土沙洲与古渡系船木桩，秋苇摇风，盛产金鳞黄河鲤与大江巨鲇。",
+    "maxDepth": 18,
+    "worldW": 99,
+    "worldH": 76,
+    "seed": 8191,
+    "lilyDensity": 0.12,
+    "reedDensity": 1.4,
+    "rockScale": 1.15,
+    "floraStyle": "yellowriver",
+    "bedColors": {
+      "sand": [
+        0.76,
+        0.62,
+        0.36
+      ],
+      "moss": [
+        0.48,
+        0.46,
+        0.28
+      ],
+      "deep": [
+        0.22,
+        0.24,
+        0.16
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.052,
+        0.092,
+        0.072
+      ],
+      "dayShallow": [
+        0.165,
+        0.195,
+        0.112
+      ],
+      "duskDeep": [
+        0.048,
+        0.056,
+        0.052
+      ],
+      "duskShallow": [
+        0.145,
+        0.125,
+        0.075
+      ],
+      "nightDeep": [
+        0.016,
+        0.024,
+        0.032
+      ],
+      "nightShallow": [
+        0.044,
+        0.056,
+        0.054
+      ]
+    },
+    "zones": [
+      {
+        "name": "古渡木桩湾",
+        "cx": -23,
+        "cz": -15,
+        "baseDepth": 2.8,
+        "terrain": "wood",
+        "horizon": "maps/yellowriver_horizon_cove.webp",
+        "tag": "古渡木桩 · 苇岸栈影"
+      },
+      {
+        "name": "金沙浅洲",
+        "cx": 23,
+        "cz": -13,
+        "baseDepth": 6.2,
+        "terrain": "shoal",
+        "horizon": "maps/yellowriver_horizon.webp",
+        "tag": "金沙浅洲 · 琥珀沙坪"
+      },
+      {
+        "name": "黄河回水槽",
+        "cx": -20,
+        "cz": 16,
+        "baseDepth": 12.6,
+        "terrain": "reef",
+        "horizon": "maps/yellowriver_horizon_deep.webp",
+        "tag": "黄河回槽 · 礁石急弯"
+      },
+      {
+        "name": "龙门深泓",
+        "cx": 18,
+        "cz": 16,
+        "baseDepth": 17.8,
+        "terrain": "deep",
+        "horizon": "maps/yellowriver_horizon_deep.webp",
+        "tag": "龙门深泓 · 大河深槽"
+      }
+    ]
+  },
+  {
+    "id": "dongting",
+    "idx": 8,
+    "name": "洞庭芦苇云泽",
+    "region": "洞庭·洪泽万顷湿地",
+    "desc": "苍茫烟泽间遍布金穗芦苇洲、渔家竹簖与浮水菱角叶，翘嘴、武昌鱼、大银鱼与鳜鱼云集。",
+    "maxDepth": 15,
+    "worldW": 99,
+    "worldH": 76,
+    "seed": 9203,
+    "lilyDensity": 1.25,
+    "reedDensity": 1.65,
+    "rockScale": 0.85,
+    "floraStyle": "marsh",
+    "bedColors": {
+      "sand": [
+        0.58,
+        0.56,
+        0.42
+      ],
+      "moss": [
+        0.26,
+        0.44,
+        0.32
+      ],
+      "deep": [
+        0.11,
+        0.25,
+        0.26
+      ]
+    },
+    "waterTint": {
+      "dayDeep": [
+        0.015,
+        0.116,
+        0.138
+      ],
+      "dayShallow": [
+        0.05,
+        0.26,
+        0.222
+      ],
+      "duskDeep": [
+        0.025,
+        0.066,
+        0.098
+      ],
+      "duskShallow": [
+        0.084,
+        0.148,
+        0.126
+      ],
+      "nightDeep": [
+        0.008,
+        0.026,
+        0.062
+      ],
+      "nightShallow": [
+        0.02,
+        0.064,
+        0.102
+      ]
+    },
+    "zones": [
+      {
+        "name": "金穗芦洲",
+        "cx": -23,
+        "cz": -15,
+        "baseDepth": 2.4,
+        "terrain": "weed",
+        "horizon": "maps/dongting_horizon_cove.webp",
+        "tag": "金穗芦洲 · 茂密苇荡"
+      },
+      {
+        "name": "竹簖菱荡",
+        "cx": 21,
+        "cz": -15,
+        "baseDepth": 5.6,
+        "terrain": "wood",
+        "horizon": "maps/dongting_horizon_cove.webp",
+        "tag": "竹簖菱荡 · 渔桩掩体"
+      },
+      {
+        "name": "云梦暗沟",
+        "cx": -20,
+        "cz": 16,
+        "baseDepth": 10.2,
+        "terrain": "reef",
+        "horizon": "maps/dongting_horizon.webp",
+        "tag": "云梦暗沟 · 隐礁深坎"
+      },
+      {
+        "name": "洞庭浩泽",
+        "cx": 18,
+        "cz": 16,
+        "baseDepth": 14.8,
+        "terrain": "deep",
+        "horizon": "maps/dongting_horizon_deep.webp",
+        "tag": "洞庭浩泽 · 八百里深波"
+      }
+    ]
+  }
+]

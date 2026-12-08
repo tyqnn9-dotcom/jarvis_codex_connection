@@ -1,13 +1,11 @@
 ---
 name: jarvis-camera
-description: Quickly open and inspect the living-room Xiaomi camera in Mi Home on the MIX 3 virtual display. Use for 打开客厅摄像头, 看看家里的猫, or requests to inspect that camera's live view.
+description: 在 REDMI Pad 2 SE 的米家打开客厅小米摄像头实时画面，查看家里的猫，并按需回传截图。
 ---
 
 # 客厅米家摄像头
 
-Read the local [MIX 3 skill](../mix3-control/SKILL.md). For the living-room camera, use the helper from PowerShell. It opens Mi Home on a temporary virtual display, recognizes the camera card's play control, captures the preview, and closes the display.
-
-    $preview = Join-Path $env:TEMP ("jarvis-camera-{0}.png" -f [guid]::NewGuid())
-    & '{{JARVIS_ROOT}}/mix3-voice/.venv/Scripts/python.exe' -X utf8 "$env:USERPROFILE/.codex/skills/jarvis-camera/scripts/camera_preview.py" $preview
-
-Inspect the returned image with the local image tool. Check the visible timestamp and content before reporting a live result. Remove the temporary image after inspection and keep it out of the knowledge base. For another camera, changed UI, offline preview, or a requested interactive view, use the usual MIX 3 virtual-display workflow and visually select the intended control. Keep the physical screen on Jarvis. When checking the pets, read the 家里的猫 section in the project's 知识库/常用任务.md.
+1. 用 `{{JARVIS_ROOT}}/mix3-voice/mix3_connection.py --tablet` 解析并核对平板当前无线 ADB 地址。每个 Mobile MCP 或 ADB 命令都显式指定该平板目标。平板不可达时报告状态。
+2. 打开米家 `com.xiaomi.smarthome`。在「全屋」或「客厅」找到标注「客厅」的「小米智能摄像机 云台版2K」卡片，点该卡片的「进入」。查看当前界面定位控件。如出现固件升级提示，点「取消」继续查看实时画面。
+3. 等摄像头画面出现并核对连续画面的时间戳在前进。需要回传时捕获平板当前画面，只截取视频区域并保留摄像头时间戳。用图片查看工具检查实际交付的截图。查看家里的猫时按项目知识库「家里的猫」辨认，画面不清时直接说明。摄像头画面不入知识库。
+4. 完成后启动 `com.apethor.micmini/.MainActivity`，用 `dumpsys activity activities` 确认 `topResumedActivity` 是贾维斯。平板是客厅看猫和取图的默认设备。

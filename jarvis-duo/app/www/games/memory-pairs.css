@@ -1,0 +1,41 @@
+:root{color-scheme:dark;--ink:#fff1d8;--muted:#bcaed0;--line:#564878;--cyan:#69f0ce;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#352750 0,transparent 60%),repeating-linear-gradient(0deg,#171125 0 3px,#171125f4 3px 5px);color:var(--ink);min-height:100dvh}
+main{width:min(100%,820px);min-height:100dvh;margin:auto;padding:clamp(9px,2vw,18px);display:flex;flex-direction:column;gap:9px}
+button,select{font:700 .92rem system-ui,sans-serif;color:inherit;background:#281d42;border:2px solid var(--line);border-radius:0;min-height:38px;padding:5px 9px;touch-action:manipulation}
+button{cursor:pointer} button:focus-visible,select:focus-visible{outline:2px solid #ffcb72;outline-offset:2px}
+.primary{color:#132b32;background:var(--cyan);border-color:#a7ffe7;box-shadow:inset 0 -4px #1e9c846f}
+h1,p{margin:0} h1{font-size:clamp(1.75rem,5vw,2.9rem);letter-spacing:.03em} p{line-height:1.5}
+.lobby{margin:auto;width:min(100%,535px);padding:clamp(16px,4vw,26px);background:#211833;border:2px solid #766099;box-shadow:5px 5px #0a0616,inset 0 0 0 3px #151020;display:grid;gap:18px}
+.lobby header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.lobby h1{color:var(--cyan)}.lobby p,.rules,.left,.message{color:var(--muted)}
+.suit{display:grid;place-items:center;flex:none;width:50px;height:58px;font-size:29px;background:#3d2c62;color:#ffcb72;border:2px solid #916fc1;box-shadow:3px 3px #140b24}
+.lobby .duo-music{margin-inline-start:auto}
+.settings{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings label{display:grid;gap:5px;color:var(--muted);font-size:.86rem}.settings select{width:100%;color:var(--ink)}
+.game-head,.round-line,.tools,.results{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.game-head>strong{font-size:1.3rem}.tools button{min-height:34px}.round-line{font-size:.92rem}
+.scoreboard{display:flex;gap:5px}
+.score{flex:1;min-width:0;border:1px solid var(--line);border-top:2px solid var(--player);padding:5px 5px 4px;display:grid;gap:2px;background:#211a31;text-align:center;font-size:clamp(.67rem,2.3vw,.92rem);white-space:nowrap}
+.score b{color:var(--player)}.score.current{background:#373147;border-color:var(--player);box-shadow:inset 0 0 0 1px var(--player)}
+.board{--cols:9;--rows:6;--gap:clamp(4px,1vw,7px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap);width:min(100%,720px);align-self:center}
+.board[data-pairs="13"]{--cols:7;--rows:4;max-width:620px}
+.tile{position:relative;padding:0;min-width:0;height:clamp(32px,calc((100dvh - 155px - (var(--rows) - 1)*var(--gap))/var(--rows)),77px);background:transparent;border:0;perspective:270px}
+.layers{display:block;position:absolute;inset:0;transform-style:preserve-3d;transition:transform .22s ease-out}
+.tile.revealed .layers{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid}
+.back{color:#ac92ed;background:repeating-linear-gradient(135deg,#372850 0 4px,#3f2c5c 4px 6px);border-color:#7a61ab;box-shadow:inset 0 0 0 3px #241b36;font-size:clamp(17px,3.5vh,25px)}
+.face{transform:rotateY(180deg);background:#f6e6cc;border-color:#c0a080;color:#232039;font-size:clamp(15px,3.4vh,24px);box-shadow:inset 0 -3px #dbc29f;
+  display:flex;justify-content:center;align-items:center;gap:2px;line-height:1;font-family:ui-monospace,monospace}
+.face.red{color:#ab2f47}
+.face span{font-family:system-ui,sans-serif}
+.matched .face{background:#ebdec9;border-color:var(--owner);box-shadow:inset 0 -4px var(--owner)}
+.matched .face::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--owner)}
+.message{text-align:center;min-height:1.5em;font-size:.88rem}
+.results{padding:8px 10px;border:2px solid #93805f;background:#2b2140;color:#ffd88a}
+[hidden]{display:none!important}
+@media(max-width:520px){
+  .board{--cols:6;--rows:9}
+  .board[data-pairs="13"]{--cols:5;--rows:6}
+  .face{font-size:clamp(14px,3.3vw,19px)}
+}
+@media(prefers-reduced-motion:reduce){.layers{transition:none}}

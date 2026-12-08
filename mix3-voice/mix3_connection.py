@@ -58,6 +58,10 @@ def wifi_serial():
         if _is_mix3(wireless):
             return wireless
         try:
+            # ADB can keep a dead transport and answer "already connected".
+            rows = adb("devices", check=False, timeout=3).stdout.splitlines()
+            if any(line.split()[:2] == [wireless, "offline"] for line in rows):
+                adb("disconnect", wireless, check=False, timeout=3)
             adb("connect", wireless, check=False, timeout=4)
         except subprocess.TimeoutExpired:
             pass

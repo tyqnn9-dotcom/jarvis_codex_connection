@@ -336,6 +336,26 @@ public class MainActivity extends Activity {
         handler.post(refresh);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (tablet && Build.VERSION.SDK_INT >= 31) {
+            handler.post(this::startTabletWifiRecovery);
+        }
+    }
+
+    private void startTabletWifiRecovery() {
+        String recoveryPackage = "com.apethor.padwifirecovery";
+        try {
+            Intent recovery = new Intent().setClassName(recoveryPackage, recoveryPackage + ".RecoveryService");
+            android.content.ComponentName started = startForegroundService(recovery);
+            android.util.Log.i("JarvisWifiRecovery", started == null
+                    ? "Recovery service could not be resolved"
+                    : "Started recovery from tablet panel");
+        } catch (SecurityException | IllegalStateException error) {
+            android.util.Log.w("JarvisWifiRecovery", "Could not start tablet Wi-Fi recovery", error);
+        }
+    }
+
     @Override protected void onStop() {
         handler.removeCallbacks(refresh);
         keepScreenOn(false);

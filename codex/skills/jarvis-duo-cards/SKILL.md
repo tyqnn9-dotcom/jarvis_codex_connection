@@ -13,5 +13,5 @@ JARVIS // DUO 的卡带是一键指令：点按后把 `prompt` 发到「贾维�
 - `--sub` 可选，6 个以内英文字母的角标。`--icon` 取 `cat tv printer cart star bolt home music camera heart coin chat` 之一。`--color` 用 `#ffc94d #5ef2e0 #ff8a3d #ff5e8a #9b6bff #7cf27c #4da3ff` 等。
 - `--fill`：点按后先填进输入框让用户补充，适合需要参数的指令。`--ttl-hours N`：N 小时后自动消失，适合临时卡带。`--id`：同 id 会覆盖旧卡带。
 - 替换时，先用 `GET http://127.0.0.1:8764/api/local/cards` 查旧卡标题对应的 ID，用同一 ID 推送，再读取列表核对新标题和旧标题是否已移除。
-- 脚本返回 `{"ok": true}` 才算推送成功。若提示连不上，说明 Duo 桥接未运行（`{{JARVIS_ROOT}}/jarvis-duo/bridge/Start-Duo-Bridge.cmd`），如实告诉用户。
+- 脚本返回 `{"ok": true}` 才算推送成功。若提示连不上，说明 Duo 桥接未运行（`d:/antigravity/jarvis-duo/bridge/Start-Duo-Bridge.cmd`），如实告诉用户。
 - 只推送用户要求或明显会复用的卡带，不要批量推送。回复里说明推送了哪张卡带。
