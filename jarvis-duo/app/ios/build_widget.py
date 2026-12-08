@@ -65,7 +65,7 @@ def swift_link_args(sdk):
 
 
 def sign_group(executable, identifier):
-    checkout = ROOT.parent / "NX2Apple" / "app" / "NX2Apple" / "_internal" / "nspb_qt" / "win" / "macho_sign.py"
+    checkout = HERE / "macho_sign.py"
     path = Path(os.environ.get("JARVIS_DUO_MACHO_SIGN", checkout))
     if not path.is_file():
         raise SystemExit("Mach-O signer not found, set JARVIS_DUO_MACHO_SIGN")
